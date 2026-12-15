@@ -22,6 +22,9 @@ export async function build3D(el, ctx) {
   // Google's own buttons (compass, full screen) would sit under ours; the page has its own compass, Fit / Top / Rotate.
   // The Google logo and terms stay, as Google requires.
   try { map.defaultUIHidden = true; } catch { /* older API: keep Google's buttons */ }
+  // One finger moves the map, as in the 3D view (Google's default on phones asks for two fingers).
+  // The map fills the screen and the page never scrolls, so there is nothing for one finger to scroll instead.
+  try { map.gestureHandling = (lib.GestureHandling && lib.GestureHandling.GREEDY) || 'GREEDY'; } catch { /* older API: keep Google's default */ }
   el.appendChild(map);
   map.addEventListener('gmp-error', () => ctx.msg('<h3>Google 3D map error</h3>The 3D map could not start on this device. Try another browser, or set <code>"renderer": "2d"</code> in map.json.'));
   map.addEventListener('gmp-click', e => { const p = e.position; CAL && p && ctx.calClick(p.lat, p.lng, p.altitude); });

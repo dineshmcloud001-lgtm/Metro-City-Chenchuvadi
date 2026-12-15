@@ -62,8 +62,15 @@ export function initRenderer(el, site) {
   controls.minDistance = 10;
   controls.maxDistance = R * 5;
   controls.screenSpacePanning = false;
-  controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
+  // Touch: one finger moves; two fingers pinch to zoom and drag up / down to tilt, as in Google Maps.
+  // Turning left / right is left to the ⟳ button, so two fingers never turn the view.
+  controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
   controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+  const TOUCH_DOLLY_ROTATE = 6;   // OrbitControls' internal state for a two-finger pinch + rotate
+  if (typeof controls._rotateLeft === 'function') {
+    const turnLeft = controls._rotateLeft.bind(controls);
+    controls._rotateLeft = a => { if (controls.state !== TOUCH_DOLLY_ROTATE) turnLeft(a); };
+  }
   controls.addEventListener('change', invalidate);
 
   scene.add(new THREE.HemisphereLight(0xdfefff, 0x6b7a4a, 0.95));

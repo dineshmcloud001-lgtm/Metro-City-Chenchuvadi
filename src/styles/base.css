@@ -66,10 +66,9 @@ body.sheet-up #legend { visibility: hidden; }
 /* compass + rotate button */
 #compass { position: absolute; right: 10px; top: calc(var(--topH) + var(--sat) + 126px); width: 52px; height: 52px; border-radius: 50%; background: #fff; border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0, 0, 0, .12); z-index: 5; }
 #compass svg { width: 100%; height: 100%; }
-#rotBtn { position: absolute; right: 12px; bottom: calc(var(--peek) + var(--sab) + 54px); width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0, 0, 0, .12); z-index: 5; display: none; place-items: center; padding: 0; cursor: pointer; color: var(--ink); }
+#rotBtn { position: absolute; right: 12px; bottom: calc(var(--peek) + var(--sab) + 54px); width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0, 0, 0, .12); z-index: 5; display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--ink); }
 #rotBtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#rotBtn.on { background: var(--acc); color: #fff; border-color: transparent; }
-body.touch #rotBtn { display: grid; }
+#rotBtn:active { background: var(--acc); color: #fff; border-color: transparent; }
 
 /* camera chips, above the Site Details button */
 #dock { position: absolute; left: 0; right: 0; bottom: calc(var(--peek) + var(--sab) + 6px); z-index: 6; pointer-events: none; transition: opacity .2s; }
@@ -121,7 +120,7 @@ body.map-mode #lmk, body.sheet-up #lmk, body.card-open #lmk, body.lead-open #lmk
   #views { margin-right: 0; }
   .tseg button { padding: 8px 13px; font-size: 13px; }
   #compass { top: auto; bottom: 16px; right: 16px; width: 60px; height: 60px; }
-  #rotBtn { top: auto; bottom: 24px; right: 88px; }   /* touch laptops: beside the compass */
+  #rotBtn { top: auto; bottom: 24px; right: 88px; }   /* beside the compass */
   #dock { left: 404px; right: 80px; bottom: 14px; }
   body.side-hidden #dock { left: 12px; }
   body.card-open #dock { right: 352px; opacity: 1; }

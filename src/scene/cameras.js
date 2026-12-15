@@ -1,4 +1,4 @@
-// Camera presets (from layout.json), smooth moves, orbit, plot fly-to, rotate mode.
+// Camera presets (from layout.json), smooth moves, orbit, plot fly-to, 45° turns.
 import * as THREE from 'three';
 import { S, emit } from '../state.js';
 import { camera, controls, addTicker, removeTicker, invalidate } from './renderer.js';
@@ -76,15 +76,7 @@ export function stopOrbit() {
 }
 export const orbiting = () => orbitOn;
 
-/* ---- rotate mode (touch): one finger turns the view instead of moving it ---- */
-export function setRotateMode(on) {
-  controls.touches.ONE = on ? THREE.TOUCH.ROTATE : THREE.TOUCH.PAN;
-  controls.mouseButtons.LEFT = on ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN;
-  emit('rotateMode', on);
-}
-export const rotateMode = () => controls.touches.ONE === THREE.TOUCH.ROTATE;
-
-/** Turn the view about the target by deg degrees (map bar ⟳ in the 3D view). */
+/** Turn the view about the target by deg degrees (the ⟳ rotate button). */
 export function turn(deg) {
   const off = camera.position.clone().sub(controls.target);
   off.applyAxisAngle(new THREE.Vector3(0, 1, 0), (deg * Math.PI) / 180);

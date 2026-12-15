@@ -194,8 +194,10 @@ const cam = (label, pos, target) => ({ label, pos: pos.map(r1), target: target.m
 const cameras = {
   aerial: cam('Aerial 3D', [cx - 0.5 * Rr, 0.72 * Rr, cz + 0.92 * Rr], [cx, 0, cz + 10]),
   top: cam('Top plan', [cx, 1.9 * Rr, cz + 0.1], [cx, 0, cz]),
-  entrance: cam('Entrance', [E[0] - 12, 8, E[1] - 42], [E[0], 3, E[1] + 30]),
+  // a little above the gate (about a two-storey roof), looking gently down the main road
+  entrance: cam('Entrance', [E[0] - 12, 28, E[1] - 60], [E[0], 2, E[1] + 40]),
   common: cam('Common use', [cu[0] + 70, 55, cu[1] + 55], [cu[0], 2, cu[1]]),
+  north: cam('From north', [cx - 0.1 * Rr, 0.55 * Rr, minZ - 0.9 * Rr], [cx, 0, cz - 20]),
   side: cam('From east', [maxX + 0.9 * Rr, 0.55 * Rr, cz + 0.1 * Rr], [cx + 20, 0, cz]),
   wide: cam('Neighbourhood', [cx - 1.5 * Rr, 1.25 * Rr, cz + 1.8 * Rr], [cx, 0, cz]),
 };

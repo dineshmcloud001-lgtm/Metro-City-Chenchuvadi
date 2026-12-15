@@ -1,6 +1,6 @@
-// Compass (turns with the camera; tap = Top plan with north up) and the touch rotate-mode button.
+// Compass (turns with the camera; tap = Top plan with north up) and the rotate button (turns the view 45°).
 import { S, $, on, emit } from '../state.js';
-import { go, setRotateMode, rotateMode } from '../scene/cameras.js';
+import { go, turn } from '../scene/cameras.js';
 
 const NAMES = { 0: 'north', 90: 'east', 180: 'south', 270: 'west' };
 
@@ -23,8 +23,7 @@ export function initCompass() {
   el.style.cursor = 'pointer';
   el.title = 'Compass – tap to turn north up';
 
-  const rb = $('rotBtn');
+  // the view turns only with this button: each tap turns it 45°, dragging always moves it
   if (S.isTouch) document.body.classList.add('touch');
-  rb.addEventListener('click', () => setRotateMode(!rotateMode()));
-  on('rotateMode', v => { rb.classList.toggle('on', v); rb.setAttribute('aria-pressed', String(v)); });
+  $('rotBtn').addEventListener('click', () => turn(45));
 }
