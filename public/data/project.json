@@ -1,0 +1,240 @@
+{
+  "name": "Metro City",
+  "nameLocal": "மெட்ரோ சிட்டி",
+  "promoter": "Zyion Promoters",
+  "approvalLine": "DTCP Regularisation No. 287/2018",
+  "approvalShort": "DTCP Reg. 287/2018",
+  "place": "Chenchuvadi, Pollachi",
+  "addressLocal": "செஞ்சுவாடி ஊராட்சி · பொள்ளாச்சி தெற்கு ஒன்றியம் · பொள்ளாச்சி வட்டம் · கோயம்புத்தூர் மாவட்டம்",
+  "lang": "ta",
+  "peek": [
+    {
+      "value": "{plots}",
+      "label": "plots"
+    },
+    {
+      "value": "22.92 ac",
+      "label": "92,755 m²"
+    },
+    {
+      "value": "40 ft",
+      "label": "main road"
+    }
+  ],
+  "contact": {
+    "whatsapp": "919344710674",
+    "whatsappDisplay": "+91 93447 10674",
+    "phone": "+919894964991",
+    "phoneDisplay": "+91 98949 64991",
+    "person": "Lawrence",
+    "email": "zyionpromoters@gmail.com",
+    "website": "https://www.zyionpromoters.com/",
+    "facebook": "https://www.facebook.com/profile.php?id=61595405464530",
+    "instagram": "",
+    "office": "1166, Maruvarasi Commercial Complex, 2nd Floor, Chinthamani Bus Stop, Trichy Road, Ramanathapuram, Coimbatore 641045"
+  },
+  "messages": {
+    "lead": "Hi, I'm {name}. Is plot {n} in {layout} still available? Please share the price and details. {link}",
+    "skip": "Hi, is plot {n} in {layout} still available? Please share the price and details. {link}",
+    "soldLead": "Hi, I'm {name}. Plot {n} in {layout} shows as sold. Do you have similar plots available? Please share the price and details. {link}",
+    "soldSkip": "Hi, plot {n} in {layout} shows as sold. Do you have similar plots available? Please share the price and details. {link}",
+    "general": "Hi, I'd like details of plots available in {layout}. {link}",
+    "offerLead": "Hi, I'm {name}. Please share the current offers and prices for plots in {layout}. {link}",
+    "shareTitle": "Plot No. {n} – {layout}",
+    "shareText": "Plot No. {n} in {layout}, {place}"
+  },
+  "leadForm": {
+    "title": "Before we open WhatsApp",
+    "intro": "Leave your name and number so the {promoter} team can call you back about plot {n}.",
+    "consent": "We'll contact you about this layout on WhatsApp or by phone.",
+    "bestTimes": ["Morning", "Afternoon", "Evening"]
+  },
+  "sizeBands": [1300, 1350],
+  "colors": {
+    "accent": "#7b1420",
+    "accentSoft": "#f8ecec",
+    "highlight": "#f6b80d",
+    "loading": "#3a0a10",
+    "facing": {
+      "North": "#4e79a7",
+      "South": "#f28e2b",
+      "East": "#59a14f",
+      "West": "#b07aa1"
+    },
+    "status": {
+      "available": "#6dbf73",
+      "booked": "#f2c14e",
+      "sold": "#e0605a"
+    },
+    "size": ["#bcd8ec", "#6fa8d6", "#2f6aa8"],
+    "commonUse": {
+      "park": "#5fae4f",
+      "temple": "#e07b39",
+      "shop": "#5a7fb8",
+      "open": "#9cc97a"
+    }
+  },
+  "scene": {
+    "arch": {
+      "sign": "METRO CITY",
+      "subSign": "DTCP Reg. 287/2018 · Zyion Promoters",
+      "pillarLeft": "#7b1420",
+      "pillarRight": "#7b1420",
+      "beam": "#f6b80d",
+      "discs": "#f6b80d",
+      "signText": "#7b1420"
+    },
+    "wall": {
+      "body": "#efe6d2",
+      "coping": "#f6b80d",
+      "caps": "#7b1420"
+    },
+    "kerb": ["#f6b80d", "#22252a"],
+    "plotHouses": false
+  },
+  "offer": {
+    "show": false,
+    "text": "30% buy-back offer: we can sell your plot for you at a 30% higher price after one year."
+  },
+  "disclaimer": "Plot areas and sizes in this 3D model are measured from the approved drawing and are approximate. The approved plan and your sale deed govern.",
+  "tabs": [
+    {
+      "id": "layout",
+      "title": "Layout",
+      "sections": [
+        {
+          "h": "Site",
+          "table": [
+            ["Layout", "Metro City (மெட்ரோ சிட்டி)"],
+            ["Promoter", "Zyion Promoters"],
+            ["Village panchayat", "Chenchuvadi"],
+            ["Union / Taluk", "Pollachi South / Pollachi"],
+            ["District", "Coimbatore, Tamil Nadu"],
+            ["Survey Nos.", "450 (part), 458 (part), 460, 461, 462, 463, 465, 484 (part)"],
+            ["Approval", "DTCP Coimbatore Region – regularisation of an existing layout, No. 287/2018, dated 23.05.2018"],
+            ["Reference", "DTCP/L/0073508/2017 · File 1875/2018"]
+          ]
+        },
+        {
+          "h": "Area statement",
+          "table": [
+            ["Total layout area", "22.92 ac (92,755 m²)"],
+            ["Plots", "506"],
+            ["Open space (OSR) required – 10%", "40,898.60 sq.ft"],
+            ["Open space (OSR) provided", "41,474 sq.ft (10.14%)"],
+            ["OSR made up of", "Parks 1–8 and the temple site"]
+          ]
+        },
+        {
+          "h": "Roads",
+          "list": [
+            "North frontage on the existing <b>Chinchuvadi – Udumalai road</b>; the entrance arch is on it.",
+            "A <b>40 ft</b> main road runs south from the entrance through the layout, with a second 40 ft road along the south-west block.",
+            "Internal roads are <b>23 ft</b> and <b>25 ft</b> wide; all are tar roads with street lights and drains."
+          ]
+        },
+        {
+          "h": "Common use sites",
+          "list": [
+            "<b>Parks</b> – lawns with trees, spread across the layout (tap a green area for its size).",
+            "<b>Temple site</b> – part of the open space reserve.",
+            "<b>Shop site</b> – next to the temple, on the east side."
+          ]
+        },
+        {
+          "h": "Amenities",
+          "list": [
+            "Tar roads, street lights, drainage, water supply and EB connection",
+            "Compound wall and entrance arch",
+            "Overhead tank, avenue trees, rainwater harvesting",
+            "Security / CCTV"
+          ]
+        },
+        {
+          "h": "Surroundings (from the plan)",
+          "list": [
+            "North: Chinchuvadi – Udumalai road; S.F. 459, 455, 450 (part) and 458 (part) beyond.",
+            "West: S.F. 484 (part), 471 and 470 · East: S.F. 448, 449 and 464 · South: S.F. 446."
+          ]
+        },
+        {
+          "note": "{disclaimer}"
+        }
+      ]
+    },
+    {
+      "id": "locality",
+      "title": "Locality",
+      "sections": [
+        {
+          "h": "Location",
+          "list": [
+            "Chenchuvadi, on the Chinchuvadi – Udumalai road, between Pollachi and Udumalaipettai.",
+            "Udumalai town is about 7.5 km away and Pollachi town about 20 km."
+          ]
+        },
+        {
+          "h": "Connectivity",
+          "table": [
+            ["Udumalai old bypass road", "700 m"],
+            ["Anthiyur bus stop", "900 m"],
+            ["Komangalam railway station", "1.5 km"],
+            ["Pollachi – Udumalai NH 83 toll", "1.5 km"],
+            ["Udumalai town", "7.5 km"],
+            ["Pollachi town", "20 km"]
+          ]
+        },
+        {
+          "h": "Schools and colleges",
+          "table": [
+            ["Govt Hr. Sec. School, Komangalam Pudur", "2 km"],
+            ["Kamalam Arts & Science College", "2 km"],
+            ["Poolankinar Govt Hr. Sec. School", "7 km"],
+            ["Vidya Nethrra Matric Hr. Sec. School (CBSE)", "8 km"]
+          ]
+        },
+        {
+          "h": "Hospitals",
+          "table": [
+            ["Indian Multi Specialty Hospital", "8 km"],
+            ["Udumalai Govt Hospital", "9 km"]
+          ]
+        },
+        {
+          "h": "Work and places to visit",
+          "table": [
+            ["VVDN Technologies", "900 m"],
+            ["Thirumoorthy Falls", "20 km"],
+            ["Palani temple", "40 km"]
+          ]
+        },
+        {
+          "note": "Distances are approximate, as given by the promoter."
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "title": "Rules",
+      "sections": [
+        {
+          "h": "Approval conditions",
+          "list": [
+            "This is a regularised layout: each plot is regularised by the local body, plot by plot.",
+            "Roads and the open space reserve are handed over to the local body under G.O. 172, rule 22."
+          ]
+        },
+        {
+          "h": "Building on a plot",
+          "list": [
+            "Setbacks, coverage and height follow the Tamil Nadu Combined Development and Building Rules, 2019. Check with the local body before planning a building.",
+            "Corner plots have a corner splay, as drawn on the approved plan."
+          ]
+        },
+        {
+          "note": "Summary only. The approval order and the approved plan govern."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+/* Details sheet: on phones a pop-up from the bottom, opened by the Site Details button; on desktop a side panel. */
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; height: min(86svh, 86vh); z-index: 10; border-radius: 20px 20px 0 0; border-top: 1px solid var(--line); box-shadow: 0 -6px 30px rgba(20, 30, 50, .18); display: flex; flex-direction: column; transform: translateY(calc(100% - var(--peek) - var(--sab))); transition: transform .32s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
+#sheet.full { transform: translateY(0); }
+.sheet.dragging { transition: none; }
+.grab { padding: 8px 16px 6px; cursor: grab; touch-action: none; flex: none; }
+.grab::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: #cdd3d9; margin: 0 auto 8px; }
+#sheet .peekrow { display: flex; align-items: center; gap: 10px; }
+#sheet .peekrow .stats, .sumx .stats { flex: 1; display: flex; gap: 14px; }
+#sheet .stats div { font-size: 11px; color: var(--mut); line-height: 1.15; }
+#sheet .stats b { display: block; font-size: 16px; color: var(--ink); }
+#sheet .more { border: 1px solid var(--line); background: #fff; border-radius: 18px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; color: var(--acc); white-space: nowrap; cursor: pointer; }
+#sheet .ta { font-size: 12px; color: var(--mut); margin-top: 6px; }
+.tabs { display: flex; gap: 4px; padding: 6px 14px 0; flex: none; border-bottom: 1px solid var(--line); }
+.tabs button { flex: 1; border: 0; background: none; padding: 11px 4px; font-size: 14px; font-weight: 600; color: var(--mut); cursor: pointer; border-bottom: 3px solid transparent; }
+.tabs button.on { color: var(--ink); border-bottom-color: var(--acc); }
+#tabBodies { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tabbody { flex: 1; min-height: 0; overflow: auto; padding: 6px 16px calc(24px + var(--sab)); font-size: 14px; line-height: 1.5; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.tabbody h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--acc); margin: 16px 0 6px; }
+.tabbody table { width: 100%; border-collapse: collapse; }
+.tabbody td { padding: 7px 0; border-bottom: 1px dashed var(--line); vertical-align: top; }
+.tabbody td:last-child { text-align: right; font-weight: 600; padding-left: 10px; }
+.tabbody td a { color: var(--acc); }
+.tabbody ul { margin: 4px 0; padding-left: 18px; }
+.tabbody li { margin: 4px 0; }
+.tabbody .mut { font-size: 11.5px; color: var(--mut); }
+.note { font-size: 12px; color: var(--mut); margin-top: 12px; }
+.offer { margin: 12px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--acc2); color: var(--acc); font-weight: 600; font-size: 13.5px; }
+.sumx { display: none; padding: 8px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.sumx .stats div { font-size: 11px; color: var(--mut); line-height: 1.15; }
+.sumx .stats b { display: block; font-size: 16px; color: var(--ink); }
+.sumx .ta { font-size: 12px; color: var(--mut); margin-top: 6px; }
+/* Bottom buttons, see-through: WhatsApp, Offers (enquiry form) and Site Details. Phones: one row at the bottom
+   (the details sheet stays hidden until Site Details is tapped). Desktop: stacked bottom right, above the compass;
+   Site Details shows there only while the side panel is closed. */
+#actions { position: absolute; left: 50%; bottom: calc(var(--sab) + 9px); transform: translateX(-50%); z-index: 8; display: flex; gap: 6px; transition: opacity .2s; }
+.act { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255, 255, 255, .75); background: rgba(255, 255, 255, .42); backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2); border-radius: 20px; padding: 9px 14px; font-size: 13.5px; font-weight: 700; color: #1d2430; text-shadow: 0 0 6px rgba(255, 255, 255, .8); box-shadow: 0 2px 10px rgba(20, 30, 50, .22); cursor: pointer; white-space: nowrap; }
+.act:hover { background: rgba(255, 255, 255, .62); }
+.act svg { width: 18px; height: 18px; flex: none; }
+#waBtn { color: #0f7a3d; }
+a.act { text-decoration: none; }
+.act[hidden] { display: none; }
+#igBtn { color: #b5245c; }
+/* phones: WhatsApp and Instagram as round icons, so the row fits */
+@media (max-width: 899.98px) { #waBtn, #igBtn { padding: 9px 10px; } #waBtn span, #igBtn span { display: none; } #waBtn svg { width: 19px; height: 19px; } }
+#offerBtn svg { color: #c2410c; }
+body.sheet-up #actions, body.card-open #actions, body.lead-open #actions { opacity: 0; pointer-events: none; }
+@media (max-width: 380px) { .act { padding: 9px 11px; font-size: 13px; } }
+#shade { position: fixed; inset: 0; z-index: 9; background: rgba(15, 22, 30, .38); opacity: 0; pointer-events: none; transition: opacity .25s; }
+body.sheet-up #shade { opacity: 1; pointer-events: auto; }
+
+@media (max-width: 899.98px) {
+  #sheet:not(.full) { transform: translateY(calc(100% + 24px)); box-shadow: none; }
+  #sheet .grab { padding-top: 10px; }
+}
+
+@media (min-width: 900px) {
+  #sheet { left: 12px; right: auto; width: 380px; top: calc(var(--topH) + 30px); bottom: 12px; height: auto; border-radius: 16px; border: 1px solid var(--line); transform: none; transition: opacity .2s, transform .25s; }
+  #sheet .grab { cursor: default; }
+  #sheet .grab::before { display: none; }
+  #sheet .peekrow .stats, #sheet .grab > .ta { display: none; }
+  #sheet .peekrow { justify-content: flex-end; }
+  #sheet .grab { padding: 4px 10px 0; }
+  .sumx { display: block; }
+  body.side-hidden #sheet { transform: translateX(-410px); opacity: 0; pointer-events: none; }
+  #actions { left: auto; right: 16px; bottom: 90px; transform: none; flex-direction: column; align-items: flex-end; }
+  #detBtn { display: none; }
+  body.side-hidden #detBtn { display: inline-flex; }
+}

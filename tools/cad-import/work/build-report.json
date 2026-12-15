@@ -1,0 +1,734 @@
+{
+ "phiDeg": -0.613,
+ "simScale": 0.3956,
+ "resid": [
+  {
+   "v": 0,
+   "name": "South-west",
+   "m": 6.9
+  },
+  {
+   "v": 12,
+   "name": "North-west",
+   "m": 4.1
+  },
+  {
+   "v": 14,
+   "name": "North-east",
+   "m": 1.9
+  },
+  {
+   "v": 25,
+   "name": "South-east",
+   "m": 3
+  }
+ ],
+ "corners": [
+  {
+   "v": 0,
+   "name": "South-west",
+   "ll": [
+    10.6022386,
+    77.1590903
+   ],
+   "local": [
+    -258.12,
+    164.77
+   ]
+  },
+  {
+   "v": 12,
+   "name": "North-west",
+   "ll": [
+    10.606151,
+    77.1615821
+   ],
+   "local": [
+    8.09,
+    -262.64
+   ]
+  },
+  {
+   "v": 14,
+   "name": "North-east",
+   "ll": [
+    10.605807,
+    77.1631096
+   ],
+   "local": [
+    174.53,
+    -227.42
+   ]
+  },
+  {
+   "v": 25,
+   "name": "South-east",
+   "ll": [
+    10.6024891,
+    77.1631994
+   ],
+   "local": [
+    183.08,
+    140.26
+   ]
+  }
+ ],
+ "siteAreaAc": 22.912,
+ "extents": {
+  "minX": -258.12,
+  "maxX": 186.71,
+  "minZ": -262.64,
+  "maxZ": 164.77
+ },
+ "plots": 506,
+ "commonUse": [
+  [
+   "park1",
+   1178.4
+  ],
+  [
+   "park2",
+   664.8
+  ],
+  [
+   "park3",
+   410.1
+  ],
+  [
+   "park4",
+   395
+  ],
+  [
+   "park5",
+   393
+  ],
+  [
+   "park6",
+   111.1
+  ],
+  [
+   "temple",
+   105.5
+  ],
+  [
+   "shop",
+   71.3
+  ],
+  [
+   "open1",
+   161.9
+  ]
+ ],
+ "surroundings": 11,
+ "missingInExcel": [],
+ "missingInDrawing": [],
+ "areaMismatch": [
+  {
+   "n": 58,
+   "excelSqft": 1350,
+   "drawingSqft": 2665,
+   "diffPct": -49
+  },
+  {
+   "n": 57,
+   "excelSqft": 1350,
+   "drawingSqft": 2282,
+   "diffPct": -41
+  },
+  {
+   "n": 161,
+   "excelSqft": 1618.5,
+   "drawingSqft": 1824,
+   "diffPct": -11
+  },
+  {
+   "n": 5,
+   "excelSqft": 2070,
+   "drawingSqft": 1790,
+   "diffPct": 16
+  },
+  {
+   "n": 32,
+   "excelSqft": 1365,
+   "drawingSqft": 1727,
+   "diffPct": -21
+  },
+  {
+   "n": 102,
+   "excelSqft": 1275,
+   "drawingSqft": 1561,
+   "diffPct": -18
+  },
+  {
+   "n": 133,
+   "excelSqft": 1070.31,
+   "drawingSqft": 1395,
+   "diffPct": -23
+  },
+  {
+   "n": 115,
+   "excelSqft": 1196.25,
+   "drawingSqft": 1395,
+   "diffPct": -14
+  },
+  {
+   "n": 18,
+   "excelSqft": 834,
+   "drawingSqft": 1387,
+   "diffPct": -40
+  },
+  {
+   "n": 135,
+   "excelSqft": 950,
+   "drawingSqft": 1340,
+   "diffPct": -29
+  },
+  {
+   "n": 109,
+   "excelSqft": 1100,
+   "drawingSqft": 1338,
+   "diffPct": -18
+  },
+  {
+   "n": 107,
+   "excelSqft": 1168.75,
+   "drawingSqft": 1337,
+   "diffPct": -13
+  },
+  {
+   "n": 19,
+   "excelSqft": 1000,
+   "drawingSqft": 1334,
+   "diffPct": -25
+  },
+  {
+   "n": 70,
+   "excelSqft": 1000,
+   "drawingSqft": 1334,
+   "diffPct": -25
+  },
+  {
+   "n": 44,
+   "excelSqft": 1000,
+   "drawingSqft": 1333,
+   "diffPct": -25
+  },
+  {
+   "n": 13,
+   "excelSqft": 1072.5,
+   "drawingSqft": 1333,
+   "diffPct": -20
+  },
+  {
+   "n": 45,
+   "excelSqft": 1000,
+   "drawingSqft": 1333,
+   "diffPct": -25
+  },
+  {
+   "n": 71,
+   "excelSqft": 1100,
+   "drawingSqft": 1333,
+   "diffPct": -17
+  },
+  {
+   "n": 112,
+   "excelSqft": 1437.19,
+   "drawingSqft": 1300,
+   "diffPct": 11
+  },
+  {
+   "n": 158,
+   "excelSqft": 1290,
+   "drawingSqft": 1173,
+   "diffPct": 10
+  },
+  {
+   "n": 134,
+   "excelSqft": 929.38,
+   "drawingSqft": 1146,
+   "diffPct": -19
+  },
+  {
+   "n": 159,
+   "excelSqft": 1290,
+   "drawingSqft": 1110,
+   "diffPct": 16
+  },
+  {
+   "n": 14,
+   "excelSqft": 1466.25,
+   "drawingSqft": 1047,
+   "diffPct": 40
+  },
+  {
+   "n": 160,
+   "excelSqft": 1290,
+   "drawingSqft": 1038,
+   "diffPct": 24
+  },
+  {
+   "n": 405,
+   "excelSqft": 1350,
+   "drawingSqft": 822,
+   "diffPct": 64
+  }
+ ],
+ "blankCells": [
+  {
+   "n": 455,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 467,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 462,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 468,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 466,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 463,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 469,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 470,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 451,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 471,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 477,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 461,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 459,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 449,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 460,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 458,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 452,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 454,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 152,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 472,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 562,
+   "missing": [
+    "Area sq.ft",
+    "Area cent",
+    "Status"
+   ]
+  },
+  {
+   "n": 456,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 473,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 464,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 474,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 450,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 465,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 475,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  },
+  {
+   "n": 476,
+   "missing": [
+    "Area sq.ft",
+    "Area cent"
+   ]
+  }
+ ],
+ "roadMismatch": [
+  {
+   "n": 15,
+   "excelFt": 23,
+   "drawingFt": 25,
+   "road": "r11"
+  },
+  {
+   "n": 16,
+   "excelFt": 23,
+   "drawingFt": 25,
+   "road": "r11"
+  },
+  {
+   "n": 17,
+   "excelFt": 23,
+   "drawingFt": 25,
+   "road": "r11"
+  },
+  {
+   "n": 18,
+   "excelFt": 23,
+   "drawingFt": 25,
+   "road": "r11"
+  },
+  {
+   "n": 457,
+   "excelFt": 30,
+   "drawingFt": 23,
+   "road": "r18"
+  },
+  {
+   "n": 201,
+   "excelFt": 30,
+   "drawingFt": 23,
+   "road": "r4"
+  },
+  {
+   "n": 203,
+   "excelFt": 30,
+   "drawingFt": 23,
+   "road": "r4"
+  },
+  {
+   "n": 204,
+   "excelFt": 30,
+   "drawingFt": 23,
+   "road": "r4"
+  },
+  {
+   "n": 202,
+   "excelFt": 30,
+   "drawingFt": 23,
+   "road": "r4"
+  },
+  {
+   "n": 478,
+   "excelFt": 25,
+   "drawingFt": 40,
+   "road": "r2"
+  },
+  {
+   "n": 14,
+   "excelFt": 23,
+   "drawingFt": 25,
+   "road": "r11"
+  }
+ ],
+ "facingNotOnRoad": [
+  {
+   "n": 69,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 424,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 426,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 438,
+   "excel": "West",
+   "drawing": "East"
+  },
+  {
+   "n": 433,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 447,
+   "excel": "West",
+   "drawing": "East"
+  },
+  {
+   "n": 445,
+   "excel": "West",
+   "drawing": "East"
+  },
+  {
+   "n": 435,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 65,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 67,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 63,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 60,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 459,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 429,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 431,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 442,
+   "excel": "West",
+   "drawing": "East"
+  },
+  {
+   "n": 440,
+   "excel": "West",
+   "drawing": "East"
+  },
+  {
+   "n": 59,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 66,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 62,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 443,
+   "excel": "West",
+   "drawing": "East"
+  },
+  {
+   "n": 428,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 441,
+   "excel": "West",
+   "drawing": "East"
+  },
+  {
+   "n": 430,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 61,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 68,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 64,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 434,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 446,
+   "excel": "West",
+   "drawing": "East"
+  },
+  {
+   "n": 425,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 444,
+   "excel": "West",
+   "drawing": "East"
+  },
+  {
+   "n": 439,
+   "excel": "West",
+   "drawing": "East"
+  },
+  {
+   "n": 427,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 432,
+   "excel": "East",
+   "drawing": "West"
+  },
+  {
+   "n": 437,
+   "excel": "West",
+   "drawing": "East"
+  },
+  {
+   "n": 563,
+   "excel": "North-East",
+   "drawing": "South"
+  }
+ ],
+ "noRoadEdge": []
+}

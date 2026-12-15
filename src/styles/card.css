@@ -1,0 +1,43 @@
+/* Plot card and lead form (bottom sheets on phones, right-hand panels on desktop). */
+#card { height: auto; max-height: 72svh; z-index: 15; transform: translateY(110%); }
+#card.open { transform: translateY(0); }
+#card .body, #lead .body { padding: 0 16px calc(16px + var(--sab)); overflow: auto; }
+.hd { display: flex; align-items: flex-start; gap: 10px; }
+#card h2, #lead h2 { margin: 0; font-size: 22px; flex: 1; }
+#lead h2 { font-size: 19px; margin-top: 14px; }
+.sub { color: var(--mut); font-size: 12.5px; margin: 2px 0 10px; }
+.x { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 20px; line-height: 1; cursor: pointer; color: var(--mut); flex: none; }
+#card table { width: 100%; font-size: 14.5px; border-collapse: collapse; }
+#card td { padding: 8px 0; border-bottom: 1px dashed var(--line); vertical-align: top; }
+#card td:last-child { text-align: right; font-weight: 600; padding-left: 10px; }
+.wa { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; background: #25d366; color: #fff; border: 0; cursor: pointer; text-decoration: none; font-weight: 700; font-size: 16px; padding: 13px 12px; border-radius: 12px; box-shadow: 0 4px 14px rgba(37, 211, 102, .35); }
+.wa:active { transform: scale(.98); }
+.wa svg { width: 24px; height: 24px; flex: none; }
+#card .note { text-align: center; }
+.stp { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12.5px; color: #1d2430; }
+.shr { display: block; width: 100%; margin-top: 8px; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 11px; font-weight: 600; font-size: 14.5px; color: var(--acc); cursor: pointer; }
+
+/* lead form */
+#lead { height: auto; max-height: 92svh; z-index: 17; transform: translateY(110%); }
+#lead.open { transform: translateY(0); }
+body.lead-open::after { content: ""; position: fixed; inset: 0; background: rgba(15, 20, 30, .35); z-index: 16; }
+.fld { display: block; margin: 10px 0 2px; border: 0; padding: 0; }
+.fld > span, .fld legend { display: block; font-size: 13px; font-weight: 600; color: var(--mut); margin-bottom: 5px; padding: 0; }
+.fld legend i { font-weight: 400; }
+.fld input { width: 100%; border: 1px solid #cfd5db; border-radius: 10px; padding: 11px 12px; font-size: 16px; font-family: inherit; }
+.tel { display: flex; align-items: stretch; }
+.tel b { display: grid; place-items: center; padding: 0 12px; border: 1px solid #cfd5db; border-right: 0; border-radius: 10px 0 0 10px; background: #f4f6f8; font-size: 16px; }
+.tel input { border-radius: 0 10px 10px 0; }
+.err { color: #b3261e; font-size: 12.5px; min-height: 0; }
+.err:empty { display: none; }
+.consent { font-size: 12.5px; color: var(--mut); margin: 12px 0 0; }
+.skip { display: block; width: 100%; margin-top: 6px; border: 0; background: none; padding: 10px; font-size: 14.5px; font-weight: 600; color: var(--mut); text-decoration: underline; cursor: pointer; }
+
+@media (min-width: 900px) {
+  #card, #lead { left: auto; right: 12px; bottom: 84px; width: 330px; border-radius: 16px; border: 1px solid var(--line); transform: translateX(370px); opacity: 0; max-height: calc(100vh - 110px); }
+  #card.open, #lead.open { transform: none; opacity: 1; }
+  #card .grab::before { display: none; }
+  #card .grab { padding: 6px; }
+  #lead { bottom: 84px; z-index: 17; }
+  body.lead-open::after { background: rgba(15, 20, 30, .15); }
+}

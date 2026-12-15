@@ -1,0 +1,64 @@
+/* Google satellite map, map bar, Street View panel, ?calibrate panel. */
+#gmap { position: fixed; inset: 0; z-index: 3; display: none; background: #1b2a24; }
+body.map-mode #gmap { display: block; }
+body.map-mode #dock, body.map-mode #rotBtn, body.map-mode #hint, body.map-mode #app { display: none !important; }
+/* the compass stays on the map (Google's own buttons are hidden: map3d.js) */
+body.map-mode #compass { z-index: 7; }
+@media (min-width: 900px) { body.map-mode #compass { top: 122px; bottom: auto; right: 12px; } }
+/* phones: Google's logo sits at the bottom left of the map and must stay visible, so the buttons move up */
+@media (max-width: 899.98px) {
+  body.map-mode #actions { bottom: calc(var(--sab) + 40px); }
+  body.map-mode #mapbar { bottom: calc(var(--sab) + 90px); }
+}
+#gmap gmp-map-3d, #gmap .g2d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#gmapMsg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; width: min(440px, calc(100% - 32px)); background: #fff; border-radius: 16px; padding: 18px 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); font-size: 14px; line-height: 1.55; display: none; }
+#gmapMsg.show { display: block; }
+#gmapMsg h3 { margin: 0 0 8px; font-size: 16px; }
+#gmapMsg code { background: #f1f3f5; padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
+#gmapMsg .spin, #svMsg .spin { border-color: rgba(0, 0, 0, .12); border-top-color: var(--acc); margin: 0 auto 10px; }
+#gmapMsg button.pri { border: 0; background: var(--acc); color: #fff; border-radius: 10px; padding: 9px 16px; font-weight: 600; cursor: pointer; }
+
+#mapbar { position: absolute; left: 0; right: 0; bottom: calc(var(--peek) + var(--sab) + 8px); z-index: 6; display: none; gap: 6px; justify-content: center; flex-wrap: wrap; padding: 0 10px; pointer-events: none; transition: opacity .2s; }
+body.map-mode #mapbar { display: flex; }
+#mapbar button { pointer-events: auto; border: 1px solid rgba(0, 0, 0, .08); background: rgba(255, 255, 255, .95); border-radius: 18px; padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); white-space: nowrap; }
+body.no-3d #mbRot { display: none; }
+body.sheet-up #mapbar, body.card-open #mapbar, body.lead-open #mapbar { opacity: 0; }
+body.sheet-up #mapbar *, body.card-open #mapbar *, body.lead-open #mapbar * { pointer-events: none; }
+@media (max-width: 520px) { #mapbar { gap: 5px; padding: 0 6px; } #mapbar button { padding: 7px 10px; font-size: 12.5px; } #mapbar .lg { display: none; } }
+
+#svPanel { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--topH) + var(--sat)); z-index: 16; display: none; flex-direction: column; background: #fff; box-shadow: 0 -6px 30px rgba(20, 30, 50, .25); }
+#svPanel.open { display: flex; }
+#svPanel .svh { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--line); font-size: 12.5px; flex: none; }
+#svPanel .svh b { font-size: 14px; }
+#svPanel .svh span { flex: 1; min-width: 0; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#svPanel .svh a { color: var(--acc); font-weight: 600; text-decoration: none; white-space: nowrap; }
+#svBody { flex: 1; min-height: 0; position: relative; background: #2a2f36; }
+#svPano { position: absolute; inset: 0; }
+#svMsg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; color: #e9edf1; font-size: 14px; line-height: 1.55; background: #2a2f36; z-index: 2; }
+#svMsg.show { display: flex; }
+#svMsg > div { max-width: 340px; }
+
+#calib { position: absolute; right: 10px; top: calc(var(--topH) + var(--sat) + 56px); z-index: 18; width: min(330px, calc(100% - 20px)); max-height: calc(100% - var(--topH) - var(--peek) - 80px); overflow: auto; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(20, 30, 50, .2); font-size: 13px; display: none; }
+body.map-mode #calib.on { display: block; }
+#calib h4 { margin: 0 0 4px; font-size: 14px; }
+#calib .row { display: flex; gap: 6px; margin: 8px 0; }
+#calib input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font-size: 14px; }
+#calib button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 9px; font-weight: 600; cursor: pointer; }
+#calib button.pri { background: var(--acc); color: #fff; border-color: transparent; }
+#calib .lets { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+#calib .lets button { width: 32px; padding: 5px 0; }
+#calib .lets button:disabled { opacity: .35; cursor: default; }
+#calib table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 12px; }
+#calib td { padding: 4px 2px; border-bottom: 1px dashed var(--line); }
+#calib textarea { width: 100%; height: 118px; font: 12px/1.4 Consolas, monospace; border: 1px solid var(--line); border-radius: 8px; padding: 6px; resize: vertical; }
+#calib .warn { color: #a33; font-weight: 600; }
+#calib .mut { color: var(--mut); font-size: 12px; }
+
+@media (min-width: 900px) {
+  #mapbar { left: 404px; right: 12px; bottom: 14px; }
+  body.side-hidden #mapbar { left: 12px; }
+  body.card-open #mapbar { opacity: 1; right: 352px; }
+  body.card-open #mapbar button { pointer-events: auto; }
+  #svPanel { left: auto; right: 12px; top: 12px; bottom: auto; width: min(600px, calc(100vw - 424px)); height: min(440px, 54vh); border-radius: 16px; overflow: hidden; border: 1px solid var(--line); }
+  #calib { top: 12px; right: 12px; }
+}

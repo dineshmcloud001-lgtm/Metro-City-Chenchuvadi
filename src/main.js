@@ -1,0 +1,119 @@
+// Boot: load data → build the 3D scene → build the UI.
+import './styles/base.css';
+import './styles/sheet.css';
+import './styles/card.css';
+import './styles/map.css';
+import { S, $, on, emit, plot, isDesktop } from './state.js';
+import { loadAll } from './data/load.js';
+import { buildScene } from './scene/index.js';
+import { recolor } from './scene/plots.js';
+import { showSelection, clear as clearSelection } from './scene/highlight.js';
+import { flyToPlot } from './scene/cameras.js';
+import { setViewOffsetFn, resize } from './scene/renderer.js';
+import { initTopbar } from './ui/topbar.js';
+import { initFind } from './ui/findPlot.js';
+import { initLayers } from './ui/layers.js';
+import { renderLegend } from './ui/legend.js';
+import { initChips } from './ui/chips.js';
+import { initCompass } from './ui/compass.js';
+import { initViewSwitch } from './ui/viewSwitch.js';
+import { initActions } from './ui/actions.js';
+import { initHint } from './ui/hint.js';
+import { initSheet, setSheet, peekPx } from './ui/sheet.js';
+import { initCard, showPlot, showCommon, closeCard, plotUrl } from './ui/plotCard.js';
+import { initLeadForm } from './ui/leadForm.js';
+import { initMap, setMap, mapAvailable, flyPlotOnMap } from './map/index.js';
+import { initAnalytics } from './analytics/vercel.js';
+import { flushQueue, utm } from './analytics/leads.js';
+
+function theme(P) {
+  const C = P.colors || {}, r = document.documentElement.style;
+  if (C.accent) r.setProperty('--acc', C.accent);
+  if (C.accentSoft) r.setProperty('--acc2', C.accentSoft);
+  if (C.highlight) r.setProperty('--hi', C.highlight);
+  if (C.loading) { r.setProperty('--load', C.loading); document.querySelector('meta[name=theme-color]')?.setAttribute('content', C.loading); }
+}
+
+/** Select a plot everywhere (3D highlight, card, map, URL). */
+function select(n, { fly = false } = {}) {
+  if (!plot(n)) return;
+  S.sel = n;
+  showSelection(n);
+  showPlot(n);
+  emit('select', n);
+  try { history.replaceState(null, '', plotUrl(n) + location.hash); } catch { /* file:// */ }
+  if (fly) S.mapOn ? flyPlotOnMap(n) : flyToPlot(plot(n));
+  if (!isDesktop()) setSheet('peek');
+}
+
+function deselect() {
+  if (S.sel == null) return;
+  S.sel = null;
+  clearSelection();
+  closeCard(true);
+  emit('select', null);
+  try { const u = new URL(location.href); u.searchParams.delete('plot'); history.replaceState(null, '', u.href); } catch { /* ignore */ }
+}
+
+/** Shift the 3D view so its centre sits in the part of the screen not covered by panels. */
+function viewOffset() {
+  const top = $('top').getBoundingClientRect();
+  if (isDesktop()) {
+    const side = document.body.classList.contains('side-hidden') ? 0 : 404;
+    const card = document.body.classList.contains('card-open') ? 340 : 0;
+    return [(card - side) / 2, 0];
+  }
+  const cardOpen = document.body.classList.contains('card-open');
+  const bottom = cardOpen ? $('card').offsetHeight : peekPx() + 90;
+  return [0, Math.round((bottom - top.bottom) / 2)];
+}
+
+async function boot() {
+  initAnalytics();
+  utm();
+  let data;
+  try {
+    data = await loadAll();
+  } catch (e) {
+    $('loadingText').textContent = 'Could not load the layout. ' + (e.message || e);
+    $('loading').querySelector('.spin').style.display = 'none';
+    return;
+  }
+  Object.assign(S, data);
+  S.layout.plots.forEach(p => S.plotsByN.set(p.n, p));
+  S.hasStatus = Object.values(S.status).some(v => v !== 'available');
+  theme(S.project);
+
+  buildScene($('app'));
+  initTopbar();
+  initSheet();
+  initCard();
+  initLeadForm();
+  initActions();
+  on('mode', () => { recolor(); renderLegend(); emit('recolor'); });
+  initLayers();
+  initMap({ onPlot: (n, fly) => select(n, { fly }), onCommon: id => { deselect(); showCommon(id); } });
+  initChips();
+  initViewSwitch({ setMap, available: mapAvailable() });
+  initCompass();
+  initFind(select);
+  renderLegend();
+
+  on('tapPlot', n => (n === S.sel ? deselect() : select(n)));
+  on('tapCommon', id => { deselect(); showCommon(id); });
+  on('tapEmpty', () => { deselect(); closeCard(); });
+  on('cardClosed', deselect);
+  on('layout', resize);
+  setViewOffsetFn(viewOffset);
+
+  const n = parseInt(S.qs.get('plot'), 10);
+  $('loading').style.opacity = '0';
+  setTimeout(() => $('loading').remove(), 450);
+  if (plot(n)) setTimeout(() => select(n, { fly: true }), 350);
+  else initHint();
+  if (S.qs.get('view') === 'map') setMap(true);
+
+  setTimeout(flushQueue, 2500);   // retry leads that could not be sent on an earlier visit
+}
+
+boot();

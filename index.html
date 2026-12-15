@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3a0a10">
+<title>3D Site Map</title>
+<meta name="description" content="Interactive 3D site map of the layout: find a plot, see its size, facing and status, and enquire on WhatsApp.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/brand/logo-192.png">
+</head>
+<body>
+<div id="app"></div>
+<div id="osmCredit" hidden></div>
+<div id="loading" role="status"><div class="spin"></div><div id="loadingText">Loading layout…</div></div>
+
+<header id="top" class="glass">
+ <img id="logo" alt="" hidden>
+ <div class="ttl"><b id="ttlName"></b><span id="ttlSub"></span></div>
+ <button class="ib" id="findBtn" type="button" aria-label="Find plot" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+ <button class="ib on" id="infoBtn" type="button" aria-label="Show or hide details" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+</header>
+
+<div id="hint" aria-hidden="true"></div>
+
+<form id="findBox" class="glass" role="search" autocomplete="off">
+ <label class="sr" for="q">Plot number</label>
+ <input id="q" type="number" inputmode="numeric" placeholder="Plot number">
+ <button id="go" type="submit">Go</button>
+ <div id="findMsg" role="alert"></div>
+</form>
+
+<div id="tr" role="toolbar" aria-label="View and plot colours">
+ <div class="tseg" id="views" role="radiogroup" aria-label="View">
+  <button type="button" data-view="3d" role="radio" aria-checked="true" class="on">3D View</button>
+  <button type="button" data-view="map" role="radio" aria-checked="false">Map View</button>
+ </div>
+ <div class="tseg" id="modes" role="radiogroup" aria-label="Colour plots by">
+  <button type="button" data-m="status" role="radio" hidden>Status</button>
+  <button type="button" data-m="facing" role="radio">Facing</button>
+  <button type="button" data-m="size" role="radio">Size</button>
+ </div>
+ <div id="legend" aria-label="Colour key" aria-live="polite"></div>
+</div>
+
+<div id="compass" role="img" aria-label="Compass"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30.5" fill="none" stroke="#d6dbe0"/><g id="compassRose"><path d="M32 15 L36.5 32 L32 29.5 L27.5 32Z" fill="#d23c3c"/><path d="M32 49 L36.5 32 L32 34.5 L27.5 32Z" fill="#9aa3ad"/></g><g id="compassDirs" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="800" text-anchor="middle" dominant-baseline="central"><text data-a="0" x="32" y="9" fill="#d23c3c">N</text><text data-a="90" x="55" y="32" fill="#1d2430">E</text><text data-a="180" x="32" y="55" fill="#1d2430">S</text><text data-a="270" x="9" y="32" fill="#1d2430">W</text></g></svg></div>
+
+<button id="rotBtn" type="button" aria-label="Rotate mode" aria-pressed="false" title="Rotate mode"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+
+<div id="dock">
+ <div class="chips" id="cams" role="toolbar" aria-label="Camera views"></div>
+</div>
+
+<div id="gmap"><div id="gmapMsg" role="alert"></div></div>
+<div id="mapbar" role="toolbar" aria-label="Map controls">
+ <button id="mbFit" type="button">Fit</button>
+ <button id="mbTop" type="button">Top</button>
+ <button id="mbRot" type="button" title="Turn the view 45°">⟳ Rotate</button>
+ <button id="mbType" type="button">Show names</button>
+ <button id="mbSV" type="button">Street View</button>
+</div>
+
+<section id="svPanel" aria-label="Street View">
+ <div class="svh"><b>Street View</b><span id="svInfo"></span><a id="svOpen" href="#" target="_blank" rel="noopener" hidden>Open in Google Maps ↗</a><button class="x" id="svX" type="button" aria-label="Close Street View">×</button></div>
+ <div id="svBody"><div id="svPano"></div><div id="svMsg"></div></div>
+</section>
+<div id="calib" class="glass"></div>
+
+<div id="shade" aria-hidden="true"></div>
+<section id="sheet" class="sheet glass" aria-label="Site details">
+ <div class="grab" id="sheetGrab">
+  <div class="peekrow">
+   <div class="stats" id="peekStats"></div>
+   <button class="more" id="moreBtn" type="button" aria-expanded="false">Details ▴</button>
+  </div>
+  <div class="ta" id="peekAddr"></div>
+ </div>
+ <div class="tabs" id="tabs" role="tablist"></div>
+ <div id="tabBodies"></div>
+</section>
+<nav id="actions" aria-label="Contact and details">
+ <button class="act" id="waBtn" type="button" aria-label="WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg><span>WhatsApp</span></button>
+ <a class="act" id="igBtn" href="#" target="_blank" rel="noopener" aria-label="Instagram" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f9a825"/><stop offset=".45" stop-color="#e1306c"/><stop offset="1" stop-color="#7b3fe4"/></linearGradient></defs><g fill="none" stroke="url(#igGrad)" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/></g><circle cx="17.4" cy="6.6" r="1.35" fill="url(#igGrad)"/></svg><span>Instagram</span></a>
+ <button class="act" id="offerBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1.2C7 8 9.5 8 12 8zM12 8c1.5-3 5-3.5 5-1.2C17 8 14.5 8 12 8z"/></svg><span id="offerLbl">Offers</span></button>
+ <button class="act" id="detBtn" type="button" aria-controls="sheet">Site Details</button>
+</nav>
+
+<section id="card" class="sheet glass" aria-live="polite" aria-label="Plot details">
+ <div class="grab" id="cardGrab"></div>
+ <div class="body">
+  <div class="hd"><div style="flex:1"><h2 id="cTitle">Plot</h2><div class="sub" id="cSub"></div></div><button class="x" id="cx" type="button" aria-label="Close">×</button></div>
+  <table id="cTab"></table>
+  <button class="wa" id="cWa" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg><span id="cWaText">Enquire on WhatsApp</span></button>
+  <button class="shr" id="cShare" type="button">Share this plot</button>
+  <div class="note" id="cNote"></div>
+ </div>
+</section>
+
+<section id="lead" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="leadTitle">
+ <form class="body" id="leadForm" novalidate>
+  <div class="hd"><h2 id="leadTitle">Before we open WhatsApp</h2><button class="x" id="leadX" type="button" aria-label="Close">×</button></div>
+  <div class="offer" id="leadOffer" hidden></div>
+  <p class="sub" id="leadIntro"></p>
+  <label class="fld"><span>Your name</span><input id="lName" name="name" autocomplete="name" minlength="2" maxlength="60" required></label>
+  <div class="err" id="lNameErr"></div>
+  <label class="fld"><span>Mobile number</span><div class="tel"><b>+91</b><input id="lMobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile" required></div></label>
+  <div class="err" id="lMobileErr"></div>
+  <fieldset class="fld"><legend>Best time to call <i>(optional)</i></legend><div class="seg" id="lTimes"></div></fieldset>
+  <p class="consent" id="leadConsent"></p>
+  <button class="wa" id="leadSend" type="submit"><span>Send &amp; open WhatsApp</span></button>
+  <button class="skip" id="leadSkip" type="button">Skip, open WhatsApp</button>
+ </form>
+</section>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

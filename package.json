@@ -1,0 +1,20 @@
+{
+  "name": "zyion-site-map",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "3D site map for a DTCP plot layout (Vite + Three.js). Layout data lives in public/data/.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "validate": "node tools/validate-data.mjs"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.3"
+  }
+}
