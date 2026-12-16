@@ -7,7 +7,8 @@ import { waUrl, waMessage } from './plotCard.js';
 
 const SAVED = 'sm.leadContact';
 const MOBILE = /^[6-9]\d{9}$/;
-let plotN = null, bestTime = '';
+const THANKS_MS = 2800;   // how long the Offers thank-you shows before the dialog closes
+let plotN = null, bestTime = '', doneT = null;
 
 export function initLeadForm() {
   const P = S.project, F = P.leadForm || {};
@@ -29,11 +30,17 @@ export function initLeadForm() {
 
 export function openLeadForm(n = null) {
   plotN = n;
+  clearTimeout(doneT);
   const P = S.project, F = P.leadForm || {}, general = n == null, vars = { n, promoter: P.promoter || '', layout: P.name };
+  // general = the Offers button: offer badges, a "Get offer" button that only saves to the sheet, no WhatsApp
+  $('lead').classList.toggle('general', general);
+  $('lead').classList.remove('done');
   $('leadTitle').textContent = general ? (F.offerTitle || 'Offers & prices') : (F.title || 'Before we open WhatsApp');
-  $('leadIntro').textContent = general
-    ? fill(F.offerIntro || 'Leave your name and number and the team will share the current offers and prices for {layout}.', vars)
-    : fill(F.intro || 'Leave your name and number so the team can call you back about plot {n}.', vars);
+  $('leadIntro').textContent = general ? '' : fill(F.intro || 'Leave your name and number so the team can call you back about plot {n}.', vars);
+  const badges = general ? (P.offer?.badges || []) : [];
+  $('leadBadges').innerHTML = badges.map(b => `<li>${esc(b)}</li>`).join('');
+  $('leadBadges').hidden = !badges.length;
+  $('leadSend').querySelector('span').textContent = general ? (F.offerButton || 'Get offer') : (F.button || 'Send & open WhatsApp');
   const offer = general && P.offer?.show && P.offer.text;   // the offer itself shows only when project.json turns it on
   $('leadOffer').hidden = !offer;
   $('leadOffer').textContent = offer || '';
@@ -70,10 +77,22 @@ function submit() {
   try { localStorage.setItem(SAVED, JSON.stringify({ name, mobile })); } catch { /* ignore */ }
   const n = plotN, status = n == null ? '' : statusOf(n);
   const sending = sendLead({ name, mobile, bestTime, plot: n ?? '', status });   // queued first: never lost
+  if (n == null) { thank(name); return; }   // Offers: saved to the sheet only, no WhatsApp
   const fallback = openWA(n == null ? generalMessage(name) : waMessage('lead', n, name));
   close();
   // if the pop-up was blocked, wait for the send (max 4 s) and then go to WhatsApp in this tab
   if (fallback) sending.finally(() => { location.href = fallback; });
+}
+
+/** Offers: show the thank-you in the dialog, then close it. */
+function thank(name) {
+  const F = S.project.leadForm || {};
+  const first = name.split(' ')[0];
+  $('leadThanks').innerHTML = `<div class="tick" aria-hidden="true">✓</div><b>${esc(fill(F.offerThanksTitle || 'Thank you, {name}!', { name: first }))}</b>`
+    + esc(F.offerThanks || 'Our team will call you soon with the current offers.');
+  $('lead').classList.add('done');
+  clearTimeout(doneT);
+  doneT = setTimeout(close, THANKS_MS);
 }
 
 function skip() {

@@ -33,6 +33,19 @@ body.lead-open::after { content: ""; position: fixed; inset: 0; background: rgba
 .consent { font-size: 12.5px; color: var(--mut); margin: 12px 0 0; }
 .skip { display: block; width: 100%; margin-top: 6px; border: 0; background: none; padding: 10px; font-size: 14.5px; font-weight: 600; color: var(--mut); text-decoration: underline; cursor: pointer; }
 
+/* Offers dialog (the Offers button): offer badges instead of the intro line, a "Get offer" button that
+   saves to the sheet (no WhatsApp), then a thank-you before the dialog closes */
+.badges { list-style: none; margin: 12px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.badges li { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: var(--acc2); color: var(--acc); font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+.badges li::before { content: "✓"; font-weight: 800; }
+#lead.general #leadIntro, #lead.general #leadSkip { display: none; }
+#lead.general #leadSend { background: var(--acc); }
+.thanks { display: none; text-align: center; padding: 22px 6px 10px; font-size: 15px; line-height: 1.5; }
+.thanks b { display: block; font-size: 18px; margin-bottom: 4px; color: var(--acc); }
+.thanks .tick { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; background: var(--acc2); color: var(--acc); font-size: 28px; font-weight: 800; }
+#lead.done .thanks { display: block; }
+#lead.done .body > :not(.hd):not(.thanks) { display: none; }
+
 @media (min-width: 900px) {
   #card, #lead { left: auto; right: 12px; bottom: 84px; width: 330px; border-radius: 16px; border: 1px solid var(--line); transform: translateX(370px); opacity: 0; max-height: calc(100vh - 110px); }
   #card.open, #lead.open { transform: none; opacity: 1; }
