@@ -62,16 +62,11 @@ export function initRenderer(el, site) {
   controls.minDistance = 10;
   controls.maxDistance = R * 5;
   controls.screenSpacePanning = false;
-  // Touch: one finger moves; two fingers pinch to zoom and drag up / down to tilt, as in Google Maps.
-  // Turning left / right is left to the ⟳ button, so two fingers never turn the view.
-  controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+  // Touch: one finger moves; two fingers pinch to zoom and twist to turn, as on the Google map (no tilt).
+  controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
   controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
-  const TOUCH_DOLLY_ROTATE = 6;   // OrbitControls' internal state for a two-finger pinch + rotate
-  if (typeof controls._rotateLeft === 'function') {
-    const turnLeft = controls._rotateLeft.bind(controls);
-    controls._rotateLeft = a => { if (controls.state !== TOUCH_DOLLY_ROTATE) turnLeft(a); };
-  }
   controls.addEventListener('change', invalidate);
+  twistToTurn(renderer.domElement);
 
   scene.add(new THREE.HemisphereLight(0xdfefff, 0x6b7a4a, 0.95));
   sun = new THREE.DirectionalLight(0xfff1dc, 2.1);
@@ -138,6 +133,33 @@ export function label(text, cls, pos, maxDist = Infinity) {
   o.position.copy(pos);
   o.userData.maxDist = maxDist;
   return o;
+}
+
+/** Two-finger twist turns the view about its centre, the way the fingers turn (like Google Maps).
+ *  Nothing turns until the twist passes ~7°, so a plain pinch-to-zoom does not turn the view. */
+function twistToTurn(el) {
+  const pts = new Map(), Y = new THREE.Vector3(0, 1, 0), START = 0.12;
+  let last = null, total = 0, turning = false;
+  const angle = () => { const [a, b] = [...pts.values()]; return Math.atan2(b.y - a.y, b.x - a.x); };
+  const reset = () => { last = pts.size === 2 ? angle() : null; total = 0; turning = false; };
+  el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); reset(); });
+  el.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId);
+    if (!p) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pts.size !== 2 || last == null) return;
+    const a = angle();
+    let d = a - last;
+    last = a;
+    d = Math.atan2(Math.sin(d), Math.cos(d));   // keep within ±180°
+    if (!turning) { total += d; if (Math.abs(total) < START) return; turning = true; d = total; }
+    const off = camera.position.clone().sub(controls.target).applyAxisAngle(Y, d);
+    camera.position.copy(controls.target).add(off);
+    invalidate();
+  });
+  const up = e => { if (pts.delete(e.pointerId)) reset(); };
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
 }
 
 /** Hide labels that are too far from the camera to be useful (checked before each render).
