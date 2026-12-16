@@ -223,6 +223,7 @@ function buildTurbines(N, { R }) {
 
 /* ---------- names: villages and landmarks with their distance, the highway, the railway ---------- */
 function buildLabels(N, { site, dist }) {
+  S.landmarks = [];          // also shown on the satellite map (map3d.js)
   const marks = [];          // the same landmarks get a pointer at the screen edge while they are off screen
   const R = site.radius, reach = (N.reach || 2400) - 80;
   const at = ([x, z], y = 3) => {
@@ -233,7 +234,7 @@ function buildLabels(N, { site, dist }) {
   };
   const nearest = P => P.reduce((b, p) => (dist(...p) < dist(...b) ? p : b), P[0]);
   const taken = [];          // label anchors so far: a landmark right next to one is left out (they would overlap)
-  const put = (text, cls, p, y) => { taken.push(p); const pos = at(p, y), obj = label(text, cls, pos, R * 9); marks.push({ text, cls, pos, obj }); surroundGroup.add(obj); };
+  const put = (text, cls, p, y) => { taken.push(p); const pos = at(p, y), obj = label(text, cls, pos, R * 9); marks.push({ text, cls, pos, obj }); S.landmarks.push({ text, cls, x: p[0], z: p[1] }); surroundGroup.add(obj); };
   // the highway: one label, at its closest point to the site
   const hw = (N.roads || []).filter(r => /^(motorway|trunk|primary)$/.test(r.k) && r.name);
   if (hw.length) {

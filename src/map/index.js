@@ -53,6 +53,12 @@ export function initMap(h) {
   on('select', n => { if (GM) { GM.select(n); } });
   on('recolor', () => GM?.recolor());
   on('mapNorthUp', () => GM?.northUp?.());
+  on('mapAway', away => {
+    const b = $('mbFit');
+    if (b.classList.contains('hot') === !!away) return;
+    b.classList.toggle('hot', !!away);
+    b.textContent = away ? '◎ Back to site' : 'Fit';
+  });
 
   if (CAL) setMap(true);
 }

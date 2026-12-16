@@ -51,7 +51,7 @@
     ]
   },
   "areaRadiusM": 1500,
-  "mapType": "SATELLITE",
+  "mapType": "HYBRID",
   "rotationDeg": 0,
   "renderer": "3d"
 }

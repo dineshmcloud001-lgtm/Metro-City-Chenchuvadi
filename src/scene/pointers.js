@@ -16,9 +16,29 @@ const OPEN_MS = 2000;     // how long a tapped pointer shows the landmark's name
 export function initPointers(marks, homeDist = 400) {
   // portrait screens open further out (cameras.js fit), so the threshold scales the same way
   const nearDist = () => homeDist * (camera.aspect >= 1 ? 1 : Math.min(2.3, 1 / camera.aspect)) * 0.6;
-  if (!marks.length) return;
+  const v = new THREE.Vector3(), W = () => innerWidth, H = () => innerHeight;
+  const P = makePointers({
+    id: 'lmk', marks, changed: invalidate,
+    near: () => camera.position.distanceTo(controls.target) < nearDist(),
+    project(it) {
+      v.copy(it.pos).applyMatrix4(camera.matrixWorldInverse);
+      const behind = v.z > 0;
+      v.copy(it.pos).project(camera);
+      return { x: (v.x + 1) / 2 * W(), y: (1 - v.y) / 2 * H(), behind };
+    },
+    before: () => camera.updateMatrixWorld(),
+  });
+  if (P) beforeRender.add(() => { if (!document.body.classList.contains('map-mode')) P.update(); });
+}
+
+/** The pointer machinery, for any view. project(mark) -> { x, y, behind } in screen pixels; near() -> zoomed in
+    on the plots (pointers fade out); changed() is called when a tapped pointer opens or closes; onScreen(safeRect)
+    -> the area where a landmark counts as seen (default: the safe rect). */
+export function makePointers({ id, marks, project, near, changed, before, onScreen }) {
+  if (!marks.length) return null;
   const box = document.createElement('div');
-  box.id = 'lmk';
+  box.id = id;
+  box.className = 'lmkbox';
   box.setAttribute('aria-hidden', 'true');
   document.body.appendChild(box);
   const items = marks.map(m => {
@@ -28,7 +48,7 @@ export function initPointers(marks, homeDist = 400) {
     el.innerHTML = `<i>${ARROW}</i><span>${short}</span>`;
     box.appendChild(el);
     const it = { ...m, el, arrow: el.firstChild, w: 0, h: 0, shown: false, timer: 0 };
-    const setText = open => { el.lastChild.innerHTML = open ? full : short; el.classList.toggle('open', open); it.w = 0; invalidate(); };
+    const setText = open => { el.lastChild.innerHTML = open ? full : short; el.classList.toggle('open', open); it.w = 0; changed(); };
     el.addEventListener('click', e => {
       e.stopPropagation();
       clearTimeout(it.timer);
@@ -37,23 +57,23 @@ export function initPointers(marks, homeDist = 400) {
     });
     return it;
   });
-  const v = new THREE.Vector3();
-  beforeRender.add(() => {
-    if (document.body.classList.contains('map-mode')) return;
+  addEventListener('resize', () => items.forEach(it => { it.w = 0; }));
+  const update = () => {
     // zoomed in on the plots: fade the pointers out (and back in when zooming out)
-    const near = camera.position.distanceTo(controls.target) < nearDist();
-    if (box.classList.contains('near') !== near) box.classList.toggle('near', near);
+    const nr = !!near();
+    if (box.classList.contains('near') !== nr) box.classList.toggle('near', nr);
     const S = safeRect();
     const cx = (S.l + S.r) / 2, cy = (S.t + S.b) / 2, W = innerWidth, H = innerHeight;
     const out = [];
-    camera.updateMatrixWorld();
+    before && before();
     for (const it of items) {
-      v.copy(it.pos).applyMatrix4(camera.matrixWorldInverse);
-      const behind = v.z > 0;
-      v.copy(it.pos).project(camera);
-      let x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
+      const p = project(it);
+      if (!p) { show(it, false); continue; }
+      let { x, y } = p;
+      const behind = p.behind;
       if (behind) { x = W - x; y = H - y; }                   // behind the camera: the projection is mirrored
-      const visible = !behind && x > S.l && x < S.r && y > S.t && y < S.b;
+      const V = onScreen ? onScreen(S) : S;   // (the map's own labels count as seen anywhere on the screen)
+      const visible = !behind && x > V.l && x < V.r && y > V.t && y < V.b;
       if (visible) { show(it, false); continue; }
       if (!it.w) { it.el.style.display = 'flex'; it.w = it.el.offsetWidth; it.h = it.el.offsetHeight; }
       // where the line from the middle of the free area towards the landmark meets the edge of that area
@@ -72,15 +92,15 @@ export function initPointers(marks, homeDist = 400) {
       o.it.el.style.transform = `translate(${Math.round(o.x - o.it.w / 2)}px, ${Math.round(o.y - o.it.h / 2)}px)`;
       o.it.arrow.style.transform = `rotate(${o.ang}rad)`;
     }
-  });
-  addEventListener('resize', () => items.forEach(it => { it.w = 0; }));
+  };
+  return { update, box };
 }
 
 function show(it, on) {
   if (it.shown === on) return;
   it.shown = on;
   it.el.style.display = on ? 'flex' : 'none';
-  if (it.obj) it.obj.element.style.opacity = on ? '0' : '';     // half-hidden under the buttons: the pointer stands in for it
+  if (it.obj?.element) it.obj.element.style.opacity = on ? '0' : '';     // half-hidden under the buttons: the pointer stands in for it
 }
 
 /** pointers on the same edge must not overlap: push them apart along that edge */
@@ -104,11 +124,11 @@ function spread(list, S) {
 }
 
 /** the part of the screen not covered by the header, the top-right buttons and legend, the camera chips … */
-function safeRect() {
+export function safeRect() {
   const r = id => { const e = document.getElementById(id); if (!e || e.hidden || !e.offsetParent) return null; const b = e.getBoundingClientRect(); return b.width && b.height ? b : null; };
   const W = innerWidth, H = innerHeight, desk = W >= 900;
   let t = GAP, b = H - GAP, l = GAP, rgt = W - GAP;
-  const top = r('top'), tr = r('tr'), dock = r('dock'), rot = r('rotBtn'), act = r('actions'), side = r('sheet');
+  const top = r('top'), tr = r('tr'), dock = r('dock'), rot = r('rotBtn'), act = r('actions'), side = r('sheet'), mb = r('mapbar');
   if (desk) {
     if (top) t = Math.max(t, top.bottom + GAP);
     if (tr) t = Math.max(t, tr.bottom + GAP);
@@ -120,5 +140,6 @@ function safeRect() {
     if (rot) b = Math.min(b, rot.top - GAP);
   }
   if (dock) b = Math.min(b, dock.top - GAP);
+  if (mb) b = Math.min(b, mb.top - GAP);
   return { t, b, l, r: rgt };
 }

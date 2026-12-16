@@ -7,6 +7,7 @@ export const S = {
   layout: null,
   project: null,
   map: null,
+  landmarks: [],       // nearby villages / highway / railway with their distance (neighbourhood.js)
   nearby: null,        // surroundings.json: real roads, wind turbines … around the site (OpenStreetMap)
   status: {},          // { n: 'booked' | 'sold' | 'available' }
   hasStatus: false,

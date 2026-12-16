@@ -67,6 +67,13 @@ The map loads only when a visitor taps **Map View** (top right), so the key cost
 If 3D tiles are not available, the app falls back to a 2D satellite map with the plot outlines.
 Problems with the key are shown in plain words on the map screen.
 
+Map View opens about 3 km out, with Google's place names on (`"mapType": "HYBRID"` in `map.json`;
+`"SATELLITE"` starts with names off). The site is marked by its name tag and a yellow glow. Park,
+temple and road labels appear only when zoomed in. Villages, the highway and the railway from
+`surroundings.json` get labels with distances, and arrows at the screen edge while they are off
+screen. Zooming out is capped, and the view can't wander more than `areaRadiusM` from the site.
+**Back to site** brings it home.
+
 ### Ground height grid (satellite view)
 
 Google's 3D ground under the site is not flat. The layout model drawn on top of it has to sit at the
