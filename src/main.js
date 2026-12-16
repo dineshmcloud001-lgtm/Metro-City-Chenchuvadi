@@ -9,7 +9,7 @@ import { buildScene } from './scene/index.js';
 import { recolor } from './scene/plots.js';
 import { showSelection, clear as clearSelection } from './scene/highlight.js';
 import * as THREE from 'three';
-import { flyToPlot, panToPlot } from './scene/cameras.js';
+import { flyToPlot, panToPlot, jump as jumpCam, stopOrbit } from './scene/cameras.js';
 import { setViewOffsetFn, resize, camera } from './scene/renderer.js';
 import { initTopbar } from './ui/topbar.js';
 import { initFind } from './ui/findPlot.js';
@@ -23,7 +23,7 @@ import { initHint } from './ui/hint.js';
 import { initSheet, setSheet, peekPx } from './ui/sheet.js';
 import { initCard, showPlot, showCommon, closeCard, plotUrl } from './ui/plotCard.js';
 import { initLeadForm } from './ui/leadForm.js';
-import { initMap, setMap, mapAvailable, flyPlotOnMap } from './map/index.js';
+import { initMap, setMap, mapAvailable, flyPlotOnMap, resetMapView } from './map/index.js';
 import { initAnalytics } from './analytics/vercel.js';
 import { flushQueue, utm } from './analytics/leads.js';
 
@@ -111,7 +111,16 @@ async function boot() {
   initLayers();
   initMap({ onPlot: (n, fly) => select(n, { fly }), onCommon: id => { deselect(); showCommon(id); } });
   initChips();
-  initViewSwitch({ setMap, available: mapAvailable() });
+  // Switching between 3D View and Map View starts the other view afresh: any open plot card closes and the
+  // view goes back to its opening position.
+  const switchView = onMap => {
+    if (onMap === !!S.mapOn) return;
+    deselect(); closeCard();
+    setMap(onMap);
+    if (onMap) resetMapView();
+    else { stopOrbit(); jumpCam('aerial'); emit('camera', 'aerial'); }
+  };
+  initViewSwitch({ setMap: switchView, available: mapAvailable() });
   initCompass();
   initFind(select);
   renderLegend();

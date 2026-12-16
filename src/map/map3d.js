@@ -72,12 +72,18 @@ export async function build3D(el, ctx) {
   const stopOrbit = () => { clearTimeout(orbitT); if (orbitOn) { orbitOn = false; try { map.stopCameraAnimation(); } catch { /* none */ } } };
   const cam = (c, range, tilt, heading) => { stopOrbit(); map.flyCameraTo({ endCamera: { center: { ...c, altitude: GA }, range, tilt, heading }, durationMillis: 1300 }); };
   ['pointerdown', 'wheel'].forEach(ev => map.addEventListener(ev, () => orbitOn && stopOrbit(), { passive: true }));
-  const plotCam = (n, h) => {
+  const setCam = V => { map.center = { ...V.center, altitude: GA }; map.range = V.range; map.tilt = V.tilt; map.heading = V.heading; };
+  // close view of a plot, with the plot in the middle of what the panels and the plot card leave free
+  const plotView = (n, h) => {
     const p = plot(n); if (!p || !geo) return null;
-    const r = isTall() ? 110 : 80, c = geo.ll(p.c[0], p.c[1]);
-    // phones: the card covers the lower half, so aim past the plot to keep it in the upper half
-    if (isTall()) { const d = r * 0.3; c.lat -= (d * Math.cos(h * DG)) / 111320; c.lng -= (d * Math.sin(h * DG)) / (111320 * Math.cos(c.lat * DG)); }
-    return { c, r, h };
+    const V = { center: { ...geo.ll(p.c[0], p.c[1]), altitude: GA }, range: isTall() ? 120 : 90, tilt: 40, heading: h };
+    const R = safeRect(), card = document.getElementById('card');
+    if (document.body.classList.contains('card-open') && card) {
+      if (innerWidth >= 900) R.r = Math.min(R.r, innerWidth - card.offsetWidth - 18);   // card on the right
+      else R.b = Math.min(R.b, innerHeight - card.offsetHeight - 6);                      // card at the bottom
+    }
+    for (let i = 0; i < 4; i++) aim(V, p.c, R);
+    return V;
   };
 
   // Google reports a click on the model at the wrong height (near the top of the model, ~10 m up), though on the
@@ -203,8 +209,8 @@ export async function build3D(el, ctx) {
   // the opening camera, nudged so the site sits in the middle of the part of the screen not under the panels
   // Slide camera V sideways (same height, angle and zoom) so the site's centre lands at the middle of the free area.
   // Returns the pixel error left before the slide.
-  const aim = V => {
-    const [cx, cz] = centre(), R = safeRect(), tx = (R.l + R.r) / 2, ty = (R.t + R.b) / 2;
+  const aim = (V, [cx, cz] = centre(), R = safeRect()) => {
+    const tx = (R.l + R.r) / 2, ty = (R.t + R.b) / 2;
     const p = project(cx, cz, V); if (!p || p.behind) return 0;
     const t = (+V.tilt || 0) * DG, h = (+V.heading || 0) * DG;
     const m = (+V.range || ((+V.center.altitude || GA) - GA) / Math.max(0.2, Math.cos(t))) / (innerHeight / 2 / Math.tan(FOV / 2));
@@ -299,8 +305,10 @@ export async function build3D(el, ctx) {
       selEl && selEl.remove(); selEl = null;
       if (n != null && geo && useModel) { const u = selectionURL(n); if (u) { selEl = new Model3DElement({ src: u, ...ORI() }); map.appendChild(selEl); } }
     },
-    flyPlot(n) { const v = plotCam(n, map.heading || geo.view); v && cam(v.c, v.r, 40, v.h); },
-    jumpPlot(n) { const v = plotCam(n, geo ? geo.view : 0); if (v) { map.center = { ...v.c, altitude: GA }; map.range = v.r; map.tilt = 40; map.heading = v.h; } },
+    flyPlot(n) { const V = plotView(n, +map.heading || geo.view); V && cam(V.center, V.range, V.tilt, V.heading); },
+    jumpPlot(n) { const V = plotView(n, geo ? geo.view : 0); V && setCam(V); },
+    /** straight back to the opening view, with no flight (used when switching between 3D View and Map View) */
+    reset() { if (geo) { stopOrbit(); try { map.stopCameraAnimation(); } catch { /* none */ } setCam(startCam()); } },
     home() { if (geo) { const V = startCam(); cam(V.center, V.range, V.tilt, V.heading); } },
     top() { if (geo) { const V = { center: { ...home(), altitude: GA }, range: siteSpan() * (isTall() ? 3.6 : 2.6) * fitFree(), tilt: 0, heading: geo.north }; for (let i = 0; i < 3; i++) aim(V); cam(V.center, V.range, 0, geo.north); } },
     orbit() {

@@ -134,4 +134,6 @@ async function ensureMap() {
 }
 
 export const flyPlotOnMap = n => { if (S.mapOn && GM) GM.flyPlot(n); };
+/** the map back at its opening view (nothing happens before the map is first built: it opens there anyway) */
+export const resetMapView = () => { GM?.reset ? GM.reset() : GM?.home(); };
 export const mapOrbit = () => GM?.orbit?.();
