@@ -113,8 +113,10 @@ Follow the steps at the top of `apps-script/leads.gs`: paste it into the sheet's
 editor, put the alert email in `CONFIG.NOTIFY_EMAIL`, run `setup`, deploy it as a web app, and copy
 the URL into `VITE_LEAD_ENDPOINT`.
 
-- **Leads**: name, mobile, best time, plot, plot status, source, page.
-- **Enquiries**: every WhatsApp tap, including skipped forms. It holds no personal data.
+- **Leads**: name, mobile, best time, plot, plot status, source, page. These come from the
+  **Offers** form. A plot card's **Enquire on WhatsApp** opens WhatsApp straight away, with no form.
+  On phones it opens the WhatsApp app directly, and the message carries no page link.
+- **Enquiries**: every WhatsApp tap (plot cards, the WhatsApp button). It holds no personal data.
 - **Summary**: totals, most asked-about plots, sources, and a daily count.
 - **No lost leads**: each lead is saved in the visitor's browser first. If the send fails or takes
   longer than 4 s, it is retried on their next visit.

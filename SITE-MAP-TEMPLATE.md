@@ -166,7 +166,7 @@ Every icon-only button has an `aria-label`.
 ### 4.2 Top-right toolbar (see-through, over the scene)
 | Control | Behaviour |
 |---|---|
-| **3D View \| Map View** segment | Main view switch (radio group). Map View is greyed out with a tooltip when there is no API key or no GPS corners. |
+| **3D View \| Map View** segment | Main view switch (radio group). Map View is greyed out with a tooltip when there is no API key or no GPS corners. **Each switch starts the other view afresh:** any open plot card closes, the selection clears, and the view goes back to its opening position (3D: the Aerial preset; Map: the opening camera, set at once with no flight). Tapping the view that is already on does nothing. |
 | **Status \| Facing \| Size** segment | "Colour plots by". **Status is the default when status data exists**, otherwise Size. Status is hidden when no plot is booked or sold. |
 | Legend | One line under the segments: `Status: ● Available (n) ● Booked (n) ● Sold (n)`, `Facing: ● North ● South ● East ● West`, `Size (sq.ft): ● < a ● a–b ● > b`. Short labels so it fits on a 360 px phone. |
 
@@ -301,7 +301,10 @@ Placeholders: `{name} {n} {layout} {link} {place} {promoter}`.
 ### 5.3 Other flows
 - **Find:** 🔍 → number → Go → fly to the plot + card (or Map View: fly on the map).
 - **Switch view:** Map View → waiting screen → Google loads (first time only) → 3D tiles; failure → 2D fallback; key problem → readable message.
-  The selected plot stays selected across views. Colour mode changes repaint both.
+  Each switch closes the plot card, clears the selection and resets the view being opened to its opening position
+  (3D → Aerial preset, Map → opening camera, no flight). Colour mode changes repaint both views.
+- **Deep link to the map:** `?plot=N` together with `?view=map` (or a plot picked before the map is first built) opens the map
+  already framed on that plot.
 - **Status update:** depends on Q3 (section 9.3).
 
 ---
@@ -355,6 +358,10 @@ screens a preset pulls back (up to 2.3×, entrance 1.5×) so the same area fits.
 - Opens **~3.5 km out, 40° tilt**, heading along the layout, so the villages, highway and railway around it are
   in view. The site is marked by a **name banner** (SVG: accent gradient, name + local name) and a yellow boundary.
 - Park, temple and road labels appear only when closer than ~1.5 km. Landmarks off screen get edge pointers.
+- **Plot view on the map:** selecting a plot flies to a close view (range ~120 m on portrait phones, ~90 m elsewhere,
+  40° tilt, keeping the current heading). The camera then slides sideways so the plot sits in the middle of the
+  **free part of the screen**: below the top bar and toolbar, above the plot card on phones, and left of the card on
+  desktop. The opening view and Top view are centred the same way, so nothing important sits under a panel.
 - The camera is held within `areaRadiusM` of the site, and zooming out is capped; **Back to site** appears when away.
 - `mapType`: `HYBRID` opens with Google place names, `SATELLITE` without. Show/Hide names toggles it.
 - The layout model is exported from the Three.js scene as a **GLB data URL** (core glTF only: Google accepts no
@@ -603,6 +610,8 @@ Client sites are commercial, so they need a **Pro** team (Hobby is non-commercia
 - [ ] The same mobile + plot within 10 min gives one row; a retried request gives one row
 - [ ] No personal data in Vercel Analytics (check an event's URL)
 - [ ] Map View: wrong or missing key shows a readable message; a 3D failure falls back to 2D
+- [ ] Switching 3D View ↔ Map View closes the card and opens the other view at its starting position
+- [ ] A plot selected on the map sits fully clear of the card and panels (phone portrait and desktop)
 - [ ] `npm run validate` passes; no client-specific text in `src/` (`grep` the client name)
 - [ ] API key restricted to the live address only
 
@@ -627,3 +636,8 @@ These changed during v1 after testing on real phones, so they are the defaults n
 9. **Street View and Orbit** are built but have no button by default: little use on a phone, and they add clutter.
 10. **Lead form pre-fills** from the last submission; opens WhatsApp *inside the tap* (pop-up blockers); if it is
     blocked, it waits for the send (max 4 s) and then navigates the same tab.
+11. **Switching 3D View ↔ Map View starts fresh:** the card closes, the selection clears, and the opened view is reset
+    to its opening position, so a camera position or card from one view never carries over to the other ("swap view" fix).
+12. **On the map, a selected plot is centred in the free part of the screen**, worked out from the real card and panel
+    sizes each time. The earlier fixed offset (30 % of the range, phones only) did not adapt to the card's real height
+    or to desktop.

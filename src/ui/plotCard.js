@@ -3,7 +3,7 @@ import { S, $, esc, plot, statusOf, emit } from '../state.js';
 import { statusName } from '../data/status.js';
 import { areaText, ft, fmt1, fill } from '../data/units.js';
 import { sideLengthsFt } from '../scene/highlight.js';
-import { openLeadForm } from './leadForm.js';
+import { sendSkip } from '../analytics/leads.js';
 
 const body = document.body;
 let current = null;
@@ -83,18 +83,50 @@ export function waUrl(text) {
   return `https://wa.me/${S.project.contact.whatsapp}?text=${encodeURIComponent(text)}`;
 }
 
+const PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+
+/** Open a WhatsApp chat with the text filled in. Phones go straight into the WhatsApp app (no "open in the app or
+    the browser?" page in between); if the app is not installed, wa.me opens instead. Computers: wa.me in a new tab. */
+export function openWhatsApp(text) {
+  const num = S.project.contact.whatsapp, t = encodeURIComponent(text), web = waUrl(text);
+  if (PHONE) {
+    if (/Android/i.test(navigator.userAgent)) {
+      // an Android intent opens WhatsApp (or WhatsApp Business) directly, and Chrome goes to wa.me when neither is installed
+      location.href = `intent://send?phone=${num}&text=${t}#Intent;scheme=whatsapp;S.browser_fallback_url=${encodeURIComponent(web)};end`;
+      return;
+    }
+    let gone = false;
+    const left = () => { gone = true; };
+    document.addEventListener('visibilitychange', left, { once: true });
+    addEventListener('pagehide', left, { once: true });
+    location.href = `whatsapp://send?phone=${num}&text=${t}`;
+    setTimeout(() => { if (!gone && !document.hidden) location.href = web; }, 1600);   // app not installed
+    return;
+  }
+  const w = window.open(web, '_blank');
+  if (w) { try { w.opener = null; } catch { /* cross-origin */ } } else location.href = web;
+}
+
+/** tidy spaces left where {link} used to be */
+export const clean = t => String(t).replace(/\s*\{link\}/g, '').replace(/[ \t]+/g, ' ').trim();
+
 export function waMessage(kind, n, name) {
   const P = S.project, M = P.messages || {};
   const sold = S.hasStatus && statusOf(n) === 'sold';
   const tpl = sold ? (name ? M.soldLead : M.soldSkip) : (name ? M.lead : M.skip);
-  const link = /^https?:$/.test(location.protocol) ? plotUrl(n) : '';
-  return fill(tpl || 'Hi, is plot {n} in {layout} still available? {link}', { name, n, layout: P.name, link, place: P.place || '' });
+  // no page link in the message: just the plot and the question
+  return clean(fill(tpl || 'Hi, is plot {n} in {layout} still available?', { name, n, layout: P.name, link: '', place: P.place || '' }));
 }
 
 export function initCard() {
   $('cx').addEventListener('click', () => closeCard());
   addEventListener('keydown', e => { if (e.key === 'Escape' && current && !$('lead').classList.contains('open')) closeCard(); });
-  $('cWa').addEventListener('click', () => { const n = cardPlot(); n != null && openLeadForm(n); });
+  // Enquire on WhatsApp: straight into WhatsApp with the plot's message (no form first); logged as an enquiry
+  $('cWa').addEventListener('click', () => {
+    const n = cardPlot(); if (n == null) return;
+    sendSkip({ plot: n, status: statusOf(n) });
+    openWhatsApp(waMessage('skip', n));
+  });
   $('cShare').addEventListener('click', async () => {
     const n = cardPlot(); if (n == null) return;
     const P = S.project, u = plotUrl(n), b = $('cShare'), M = P.messages || {};

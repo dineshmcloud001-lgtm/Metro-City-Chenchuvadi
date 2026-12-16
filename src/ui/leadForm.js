@@ -3,7 +3,7 @@
 import { S, $, esc, statusOf } from '../state.js';
 import { fill } from '../data/units.js';
 import { sendLead, sendSkip } from '../analytics/leads.js';
-import { waUrl, waMessage } from './plotCard.js';
+import { waMessage, openWhatsApp, clean } from './plotCard.js';
 
 const SAVED = 'sm.leadContact';
 const MOBILE = /^[6-9]\d{9}$/;
@@ -60,12 +60,7 @@ function close() {
 }
 
 /** Open WhatsApp now (inside the tap, so pop-up blockers allow it). */
-function openWA(text) {
-  const url = waUrl(text);
-  const w = window.open(url, '_blank');
-  if (w) { try { w.opener = null; } catch { /* cross-origin */ } return; }
-  return url;   // blocked: caller navigates this tab instead
-}
+const openWA = text => { openWhatsApp(text); };
 
 function submit() {
   const name = $('lName').value.trim().replace(/\s+/g, ' ');
@@ -76,12 +71,10 @@ function submit() {
   if (!ok) return;
   try { localStorage.setItem(SAVED, JSON.stringify({ name, mobile })); } catch { /* ignore */ }
   const n = plotN, status = n == null ? '' : statusOf(n);
-  const sending = sendLead({ name, mobile, bestTime, plot: n ?? '', status });   // queued first: never lost
+  sendLead({ name, mobile, bestTime, plot: n ?? '', status });   // queued first: never lost
   if (n == null) { thank(name); return; }   // Offers: saved to the sheet only, no WhatsApp
-  const fallback = openWA(n == null ? generalMessage(name) : waMessage('lead', n, name));
+  openWA(waMessage('lead', n, name));
   close();
-  // if the pop-up was blocked, wait for the send (max 4 s) and then go to WhatsApp in this tab
-  if (fallback) sending.finally(() => { location.href = fallback; });
 }
 
 /** Offers: show the thank-you in the dialog, then close it. */
@@ -98,22 +91,19 @@ function thank(name) {
 function skip() {
   const n = plotN;
   sendSkip({ plot: n ?? '', status: n == null ? '' : statusOf(n) });
-  const fallback = openWA(n == null ? generalMessage() : waMessage('skip', n));
+  openWA(n == null ? generalMessage() : waMessage('skip', n));
   close();
-  if (fallback) setTimeout(() => { location.href = fallback; }, 300);
 }
 
 /** WhatsApp text with no plot: messages.offerLead (with a name) or messages.general. */
 export function generalMessage(name) {
   const P = S.project, M = P.messages || {};
   const tpl = name ? (M.offerLead || "Hi, I'm {name}. Please share the current offers and prices for plots in {layout}. {link}") : (M.general || 'Hi, I would like details of plots available in {layout}. {link}');
-  const link = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-  return fill(tpl, { name, layout: P.name, link, place: P.place || '' });
+  return clean(fill(tpl, { name, layout: P.name, link: '', place: P.place || '' }));   // no page link in the message
 }
 
 /** WhatsApp button: open WhatsApp straight away with the general message (logged like a skipped form). */
 export function openWhatsAppGeneral() {
   sendSkip({ plot: '', status: '' });
-  const fallback = openWA(generalMessage());
-  if (fallback) setTimeout(() => { location.href = fallback; }, 300);
+  openWA(generalMessage());
 }

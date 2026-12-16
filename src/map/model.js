@@ -49,6 +49,33 @@ const raised = o => (o.userData.flatText ? TEXT_LIFT.clone().multiply(o.matrixWo
 
 const modelKey = () => S.mode + '|' + JSON.stringify(S.status);
 
+/* Plot numbers read upright from one side only. On the map they are not part of the main model: they are a small
+   model of their own (numbersURL), drawn turned by `turn` quarter turns so they read upright for the way the map
+   is facing, and redrawn when the map is turned past the next quarter (map3d.js). */
+const isNumbers = o => !!o.geometry?.attributes?.aCenter;   // digit quads (scene/plots.js numberQuads)
+function turned(o, turn) {
+  const g = o.geometry.clone(), P = g.attributes.position, C = o.geometry.attributes.aCenter;
+  const a = (turn * Math.PI) / 2, co = Math.round(Math.cos(a)), si = Math.round(Math.sin(a));
+  for (let i = 0; i < P.count; i++) {
+    const cx = C.getX(i), cz = C.getY(i), dx = P.getX(i) - cx, dz = P.getZ(i) - cz;
+    P.setX(i, cx + dx * co - dz * si); P.setZ(i, cz + dx * si + dz * co);   // a quarter turn clockwise seen from above, per step
+  }
+  const m = new THREE.Mesh(g, o.material);
+  m.userData.flatText = true;
+  m.matrixWorld.copy(o.matrixWorld);
+  return m;
+}
+const numCache = new Map();
+export function numbersURL(turn = 0) {
+  if (numCache.has(turn)) return numCache.get(turn);
+  scene.updateMatrixWorld(true);
+  const o = root.getObjectByName('plotNumbers');
+  if (!o) return null;
+  const t = turned(o, turn), url = glbDataURL(writeGLB([{ mesh: t, matrices: [raised(t)] }], origin(), lift));
+  numCache.set(turn, url);
+  return url;
+}
+
 export function modelURL() {
   const key = modelKey();
   if (cache.key === key) return cache.url;
@@ -58,7 +85,7 @@ export function modelURL() {
   const skip = o => { for (let a = o; a && a !== root; a = a.parent) if (a === surroundGroup || a.name === 'selection') return true; return false; };
   const m = new THREE.Matrix4(), c = new THREE.Color(), p = new THREE.Vector3();
   root.traverse(o => {
-    if (!o.isMesh || skip(o) || !visible(o) || o.name === 'ground') return;
+    if (!o.isMesh || skip(o) || !visible(o) || o.name === 'ground' || isNumbers(o)) return;
     if (o.isInstancedMesh) {
       const ms = [], cs = o.instanceColor ? [] : null;
       for (let i = 0; i < o.count; i++) {
@@ -79,25 +106,29 @@ export function modelURL() {
   return cache.url;
 }
 
-/** The selected plot as its own small model: raised yellow slab, orange edge, side lengths painted on top. */
-export function selectionURL(n) {
-  const k = n + '|' + plotColor(plot(n));
+/** The selected plot as its own small model: raised yellow slab, orange edge, side lengths painted on top.
+    Anchored at the plot's own centre (selectionOrigin), so Google loads it as soon as the plot is on screen. */
+export const selectionOrigin = n => { const P = plot(n); return P ? [P.c[0], 0, P.c[1]] : origin(); };
+export function selectionURL(n, turn = 0) {
+  const k = n + '|' + plotColor(plot(n)) + '|' + turn;
   if (selCache.has(k)) return selCache.get(k);
   const P = plot(n);
   if (!P) return null;
   scene.updateMatrixWorld(true);
   const sel = root.getObjectByName('selection');
   const parts = [];
-  sel && sel.traverse(o => { if (o.isMesh) parts.push({ mesh: o, matrices: [raised(o)] }); });
+  sel && sel.traverse(o => { if (!o.isMesh) return; const t = isNumbers(o) ? turned(o, turn) : o; parts.push({ mesh: t, matrices: [raised(t)] }); });
   parts.push(edgeBoxes([P.poly], 0.8, 0xff7a00, 0.3));
-  const sl = sideLengthQuads(P);
+  const sl = sideLengthQuads(P, turn);
   parts.push({ mesh: sl.mesh, matrices: sl.matrices.map(m => TEXT_LIFT.clone().multiply(m)) });
-  const url = glbDataURL(writeGLB(parts, origin(), lift));
+  const url = glbDataURL(writeGLB(parts, selectionOrigin(n), lift));
   selCache.set(k, url);
   return url;
 }
 
-function sideLengthQuads(p) {
+function sideLengthQuads(p, turn = 0) {
+  // "up" on the screen, in layout x / z: north, turned clockwise by the quarter turns
+  const a = (turn * Math.PI) / 2, Ux = Math.round(Math.sin(a)), Uz = -Math.round(Math.cos(a));
   const E = [];
   p.poly.forEach((a, k) => { const b = p.poly[(k + 1) % p.poly.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); L >= 3 && E.push({ a, b, L }); });
   const RW = 280, RH = 72;
@@ -108,9 +139,10 @@ function sideLengthQuads(p) {
   tex.userData.rawForMap = true;
   const pos = [], uv = [], idx = [], y = 0.82, [cx, cz] = p.c;
   E.forEach(({ a, b, L }, i) => {
-    // text runs along the edge and reads upright with north at the top
+    // text runs along the edge and reads upright for the way the map is facing
     let rx = (b[0] - a[0]) / L, rz = (b[1] - a[1]) / L;
-    if (rx < -1e-3 || (Math.abs(rx) <= 1e-3 && rz > 0)) { rx = -rx; rz = -rz; }
+    const d = rz * Ux - rx * Uz;   // its "up" (rz, -rx) against the screen's up
+    if (d < -1e-3 || (Math.abs(d) <= 1e-3 && rx * Ux + rz * Uz < 0)) { rx = -rx; rz = -rz; }
     const ux = rz, uz = -rx, hw = Math.min(3.6, L * 0.42), hh = (hw * RH) / RW;
     let mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
     const ix = cx - mx, iz = cz - mz, id = Math.hypot(ix, iz) || 1;

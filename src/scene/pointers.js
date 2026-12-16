@@ -139,6 +139,7 @@ export function safeRect() {
     if (tr) t = Math.max(t, tr.bottom + GAP);
     else if (top) t = Math.max(t, top.bottom + GAP);
     if (rot) b = Math.min(b, rot.top - GAP);
+    const fb = r('footbar'); if (fb) b = Math.min(b, fb.top - GAP);
   }
   if (dock) b = Math.min(b, dock.top - GAP);
   if (mb) b = Math.min(b, mb.top - GAP);

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { S } from '../state.js';
 import { plotColor } from '../data/status.js';
-import { root, invalidate } from './renderer.js';
+import { root, invalidate, camera, controls, beforeRender } from './renderer.js';
 import { textures, stripeTex, canvasTex } from './textures.js';
 import { bbox, polyArea } from './util.js';
 
@@ -105,8 +105,26 @@ function digitAtlas() {
   return atlas;
 }
 
+/* The numbers are drawn upright for a view looking north. When the camera looks south (the Entrance view, or
+   after turning the view round) every number is turned half round about its own plot centre, so it never reads
+   upside down. One shared switch for all number meshes, flipped in the vertex shader (nothing is rebuilt). */
+const numberFlip = { value: 0 };
+beforeRender.add(() => {
+  const dx = controls.target.x - camera.position.x, dz = controls.target.z - camera.position.z, k = dz / (Math.hypot(dx, dz) || 1);
+  if (!numberFlip.value && k > 0.2) numberFlip.value = 1;          // looking south (+z): turn round
+  else if (numberFlip.value && k < -0.2) numberFlip.value = 0;     // looking north again (a margin, so east / west views do not flicker)
+});
+function flippable(mat) {
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uFlip = numberFlip;
+    sh.vertexShader = 'attribute vec2 aCenter;\nuniform float uFlip;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nif (uFlip > 0.5) { transformed.x = 2.0 * aCenter.x - transformed.x; transformed.z = 2.0 * aCenter.y - transformed.z; }');
+  };
+  return mat;
+}
+
 export function numberQuads(list, y, sizeOf) {
-  const pos = [], uv = [], idx = [];
+  const pos = [], uv = [], idx = [], cen = [];
   list.forEach(({ text, c, h }) => {
     const s = String(text), cw = h * (GW / GH) * 0.62, total = cw * s.length;
     let x = c[0] - total / 2;
@@ -118,6 +136,7 @@ export function numberQuads(list, y, sizeOf) {
       pos.push(gx, y, c[1] + h / 2, gx + gw, y, c[1] + h / 2, gx + gw, y, c[1] - h / 2, gx, y, c[1] - h / 2);
       const u0 = d / 10, u1 = (d + 1) / 10;
       uv.push(u0, 0, u1, 0, u1, 1, u0, 1);
+      cen.push(c[0], c[1], c[0], c[1], c[0], c[1], c[0], c[1]);
       idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
       x += cw;
     }
@@ -125,9 +144,10 @@ export function numberQuads(list, y, sizeOf) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('aCenter', new THREE.Float32BufferAttribute(cen, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: digitAtlas(), transparent: true, alphaTest: 0.25, depthWrite: false, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(g, flippable(new THREE.MeshBasicMaterial({ map: digitAtlas(), transparent: true, alphaTest: 0.25, depthWrite: false, side: THREE.DoubleSide })));
   m.renderOrder = 2;
   m.userData.flatText = true;   // the satellite-view model lifts flat text clear of the sloping surface under it
   return m;

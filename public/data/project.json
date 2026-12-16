@@ -34,12 +34,12 @@
     "office": "1166, Maruvarasi Commercial Complex, 2nd Floor, Chinthamani Bus Stop, Trichy Road, Ramanathapuram, Coimbatore 641045"
   },
   "messages": {
-    "lead": "Hi, I'm {name}. Is plot {n} in {layout} still available? Please share the price and details. {link}",
-    "skip": "Hi, is plot {n} in {layout} still available? Please share the price and details. {link}",
-    "soldLead": "Hi, I'm {name}. Plot {n} in {layout} shows as sold. Do you have similar plots available? Please share the price and details. {link}",
-    "soldSkip": "Hi, plot {n} in {layout} shows as sold. Do you have similar plots available? Please share the price and details. {link}",
-    "general": "Hi, I'd like details of plots available in {layout}. {link}",
-    "offerLead": "Hi, I'm {name}. Please share the current offers and prices for plots in {layout}. {link}",
+    "lead": "Hi, I'm {name}. Is plot {n} in {layout} still available? Please share the price and details.",
+    "skip": "Hi, is plot {n} in {layout} still available? Please share the price and details.",
+    "soldLead": "Hi, I'm {name}. Plot {n} in {layout} shows as sold. Do you have similar plots available? Please share the price and details.",
+    "soldSkip": "Hi, plot {n} in {layout} shows as sold. Do you have similar plots available? Please share the price and details.",
+    "general": "Hi, I'd like details of plots available in {layout}.",
+    "offerLead": "Hi, I'm {name}. Please share the current offers and prices for plots in {layout}.",
     "shareTitle": "Plot No. {n} – {layout}",
     "shareText": "Plot No. {n} in {layout}, {place}"
   },

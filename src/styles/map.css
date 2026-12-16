@@ -5,10 +5,12 @@ body.map-mode #dock, body.map-mode #rotBtn, body.map-mode #hint, body.map-mode #
 /* the compass stays on the map (Google's own buttons are hidden: map3d.js) */
 body.map-mode #compass { z-index: 7; }
 @media (min-width: 900px) { body.map-mode #compass { top: 122px; bottom: auto; right: 12px; } }
-/* phones: Google's logo sits at the bottom left of the map and must stay visible, so the buttons move up */
+/* phones: the map ends at the top of the footer bar (sheet.css), so Google's logo and terms, which must stay
+   visible, sit just above it; the map buttons take the chips' place in the footer */
 @media (max-width: 899.98px) {
-  body.map-mode #actions { bottom: calc(var(--sab) + 40px); }
-  body.map-mode #mapbar { bottom: calc(var(--sab) + 90px); }
+  body.map-mode #gmap { bottom: calc(var(--foot) + var(--sab)); }
+  body.map-mode #mapbar { bottom: calc(var(--sab) + 54px); }
+  body.map-mode #mapBack { bottom: calc(var(--foot) + var(--sab) + 40px); }
 }
 #gmap gmp-map-3d, #gmap .g2d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #gmapMsg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; width: min(440px, calc(100% - 32px)); background: #fff; border-radius: 16px; padding: 18px 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); font-size: 14px; line-height: 1.55; display: none; }
