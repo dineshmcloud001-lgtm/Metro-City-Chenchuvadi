@@ -83,10 +83,13 @@ export function buildSurroundings(site) {
 
   buildHouses(R, nearSite, nearRoad, site);
 
-  // survey numbers of the neighbouring land
+  // survey numbers of the neighbouring land: hidden in the wide views (Aerial 3D, Top plan …), shown once zoomed in
   (L.surroundings || []).forEach(s => {
     const p = s.p || (s.poly && s.poly[0]);
-    if (p) surroundGroup.add(label(s.label, 'nb', V3(p[0], 2, p[1]), site.radius * 2.2));
+    if (!p) return;
+    const o = label(s.label, 'nb', V3(p[0], 2, p[1]), site.radius * 2.2);
+    o.userData.maxZoom = site.radius;
+    surroundGroup.add(o);
   });
 }
 

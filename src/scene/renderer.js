@@ -140,14 +140,16 @@ export function label(text, cls, pos, maxDist = Infinity) {
   return o;
 }
 
-/** Hide labels that are too far from the camera to be useful (checked before each render). */
+/** Hide labels that are too far from the camera to be useful (checked before each render).
+ *  A label with userData.maxZoom also hides until the view is zoomed in that close (camera to target, m). */
 export function distanceCulling(group) {
   const v = new THREE.Vector3();
   beforeRender.add(() => {
+    const zoom = camera.position.distanceTo(controls.target);
     group.traverse(o => {
       if (!o.isCSS2DObject || !isFinite(o.userData.maxDist)) return;
       o.getWorldPosition(v);
-      const show = v.distanceTo(camera.position) < o.userData.maxDist;
+      const show = v.distanceTo(camera.position) < o.userData.maxDist && !(zoom >= o.userData.maxZoom);
       if (o.visible !== show) o.visible = show;
     });
   });

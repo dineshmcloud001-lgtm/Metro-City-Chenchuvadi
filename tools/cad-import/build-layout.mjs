@@ -197,7 +197,8 @@ const cameras = {
   // a little above the gate (about a two-storey roof), looking gently down the main road
   entrance: cam('Entrance', [E[0] - 12, 28, E[1] - 60], [E[0], 2, E[1] + 40]),
   common: cam('Common use', [cu[0] + 70, 55, cu[1] + 55], [cu[0], 2, cu[1]]),
-  north: cam('From north', [cx - 0.1 * Rr, 0.55 * Rr, minZ - 0.9 * Rr], [cx, 0, cz - 20]),
+  // from the north, straight in line with the entrance and centred on it
+  north: cam('From north', [E[0], 0.55 * Rr, E[1] - 0.9 * Rr], [E[0], 0, E[1]]),
   side: cam('From east', [maxX + 0.9 * Rr, 0.55 * Rr, cz + 0.1 * Rr], [cx + 20, 0, cz]),
   wide: cam('Neighbourhood', [cx - 1.5 * Rr, 1.25 * Rr, cz + 1.8 * Rr], [cx, 0, cz]),
 };
