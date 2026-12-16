@@ -58,6 +58,15 @@ export function flyToPlot(p) {
   moveTo(fit(new THREE.Vector3(p.c[0] - 26, 42, p.c[1] + 40), t), t, 1.4);
 }
 
+/** Slide the view so the plot is the centre, keeping the angle; if far out, also come in closer. */
+export function panToPlot(p, secs = 0.8) {
+  const t = new THREE.Vector3(p.c[0], controls.target.y, p.c[1]);
+  const off = camera.position.clone().sub(controls.target);
+  const near = fit(new THREE.Vector3(0, 84, 0), new THREE.Vector3()).length() * 1.6;   // ≈ 2× the plot fly-to distance
+  if (off.length() > near) off.setLength(near);
+  moveTo(t.clone().add(off), t, secs);
+}
+
 /* ---- orbit (auto-rotate) ---- */
 let orbitOn = false;
 export function startOrbit() {

@@ -8,8 +8,9 @@ import { loadAll } from './data/load.js';
 import { buildScene } from './scene/index.js';
 import { recolor } from './scene/plots.js';
 import { showSelection, clear as clearSelection } from './scene/highlight.js';
-import { flyToPlot } from './scene/cameras.js';
-import { setViewOffsetFn, resize } from './scene/renderer.js';
+import * as THREE from 'three';
+import { flyToPlot, panToPlot } from './scene/cameras.js';
+import { setViewOffsetFn, resize, camera } from './scene/renderer.js';
 import { initTopbar } from './ui/topbar.js';
 import { initFind } from './ui/findPlot.js';
 import { initLayers } from './ui/layers.js';
@@ -42,8 +43,22 @@ function select(n, { fly = false } = {}) {
   showPlot(n);
   emit('select', n);
   try { history.replaceState(null, '', plotUrl(n) + location.hash); } catch { /* file:// */ }
-  if (fly) S.mapOn ? flyPlotOnMap(n) : flyToPlot(plot(n));
   if (!isDesktop()) setSheet('peek');
+  if (fly) S.mapOn ? flyPlotOnMap(n) : flyToPlot(plot(n));
+  else if (!S.mapOn) keepInView(plot(n));
+}
+
+/** If the plot is hidden under the card or panels (or off-screen), slide the 3D view so it sits in the open part. */
+function keepInView(p) {
+  const v = new THREE.Vector3(p.c[0], 0, p.c[1]).project(camera);
+  const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+  let l = 0, r = innerWidth, t = $('top').getBoundingClientRect().bottom, b = innerHeight;
+  if (isDesktop()) {
+    if (!document.body.classList.contains('side-hidden')) l = 404;
+    r -= 352; b -= 84;
+  } else { b -= $('card').offsetHeight; t = Math.max(t, $('tr').getBoundingClientRect().bottom); }
+  const mx = (r - l) * 0.15, my = (b - t) * 0.15;
+  if (v.z > 1 || x < l + mx || x > r - mx || y < t + my || y > b - my) panToPlot(p);
 }
 
 function deselect() {
@@ -65,7 +80,8 @@ function viewOffset() {
   }
   const cardOpen = document.body.classList.contains('card-open');
   const bottom = cardOpen ? $('card').offsetHeight : peekPx() + 90;
-  return [0, Math.round((bottom - top.bottom) / 2)];
+  const topY = cardOpen ? Math.max(top.bottom, $('tr').getBoundingClientRect().bottom) : top.bottom;
+  return [0, Math.round((bottom - topY) / 2)];
 }
 
 async function boot() {

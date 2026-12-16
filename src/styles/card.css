@@ -6,7 +6,8 @@
 #card h2, #lead h2 { margin: 0; font-size: 22px; flex: 1; }
 #lead h2 { font-size: 19px; margin-top: 14px; }
 .sub { color: var(--mut); font-size: 12.5px; margin: 2px 0 10px; }
-.x { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 20px; line-height: 1; cursor: pointer; color: var(--mut); flex: none; }
+.x { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 20px; line-height: 1; cursor: pointer; color: #d32f2f; font-weight: 600; flex: none; }
+.x:hover { background: #fdecec; border-color: #f2b8b8; }
 #card table { width: 100%; font-size: 14.5px; border-collapse: collapse; }
 #card td { padding: 8px 0; border-bottom: 1px dashed var(--line); vertical-align: top; }
 #card td:last-child { text-align: right; font-weight: 600; padding-left: 10px; }
