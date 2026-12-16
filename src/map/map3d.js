@@ -8,12 +8,29 @@ import { CAL, centre, entrance, svgLabel, labelList, areaBox, startLL, isTall, h
 import { DG } from './geo.js';
 import { makePointers, safeRect } from '../scene/pointers.js';
 
-// The map opens about 3 km out, so the villages, highway and railway around the site are in view; the layout
+// The map opens about 3.5 km out, so the villages, highway and railway around the site are in view; the layout
 // itself is picked out by its yellow boundary and a big name tag. Park / temple / road labels only appear when
 // zoomed in (closer than DETAIL_R), and landmarks that are off screen get an arrow at the screen edge.
 const START_TILT = 40;
-const startRange = () => Math.max(3000, homeRange()) * (isTall() ? 1.25 : 1);
+const startRange = () => Math.max(3500, homeRange()) * (isTall() ? 1.25 : 1);
 const DETAIL_R = 1500;
+
+/** The site's name banner (an SVG picture: Google's 3D markers take SVG, not HTML). */
+function banner(P) {
+  const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const acc = P.colors?.accent || '#8c141e', title = P.name || 'Our layout';
+  const sub = P.nameLocal || P.place || '';
+  const W = Math.round(Math.max(190, 62 + Math.max(title.length * 12.2, sub.length * 8) + 18)), H = 60, cx = W / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H + 14}" viewBox="0 0 ${W} ${H + 14}">
+<defs><linearGradient id="bn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${acc}"/><stop offset="1" stop-color="#2a0a0e"/></linearGradient></defs>
+<path d="M${cx - 10} ${H - 1} L${cx} ${H + 12} L${cx + 10} ${H - 1} Z" fill="#f5c518"/>
+<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="16" fill="url(#bn)" fill-opacity="0.82" stroke="#f5c518" stroke-width="2.5"/>
+<circle cx="31" cy="${H / 2}" r="17" fill="#f5c518"/>
+<path d="M31 ${H / 2 - 10} l-11 9 h3.5 v10 h5.5 v-6 h4 v6 h5.5 v-10 h3.5 z" fill="${acc}"/>
+<text x="58" y="${H / 2 - 2}" font-family="Segoe UI,Arial,Helvetica,sans-serif" font-size="20" font-weight="800" fill="#ffffff">${e(title)}</text>
+<text x="58" y="${H / 2 + 16}" font-family="Segoe UI,Nirmala UI,Latha,Arial,sans-serif" font-size="12" font-weight="600" fill="#ffe7a3">${e(sub)}</text>
+</svg>`;
+}
 
 const grow = (b, m) => {
   const dl = m / 111320, dg = m / (111320 * Math.cos(((b.north + b.south) / 2) * DG));
@@ -114,12 +131,28 @@ export async function build3D(el, ctx) {
       const [cx, cz] = centre(), [x, z] = geo.loc(c.lat, c.lng), rr = Math.min(r, maxR);
       emit('mapAway', rr > startRange() * 1.15 || Math.hypot(x - cx, z - cz) > Math.max(siteSpan() * 1.6, rr * 0.45));
       setDetail(rr < DETAIL_R);
+      moveBanner();
       ptr && ptr.update();
     });
   };
   ['gmp-rangechange', 'gmp-centerchange', 'gmp-tiltchange', 'gmp-headingchange'].forEach(ev => map.addEventListener(ev, watch));
   addEventListener('resize', watch);
   on('mapMode', watch);
+
+  // where the name banner stands: just beyond the side of the layout that is furthest from the camera
+  let nameMk = null, nameH = null;
+  const BANNER_UP = 140;   // metres above the ground
+  const bannerAt = hd => {
+    const [cx, cz] = centre(), h = hd * DG, fx = Math.sin(h), fz = -Math.cos(h);   // looking direction in layout x / z
+    let far = 0;
+    S.layout.boundary.forEach(([x, z]) => { far = Math.max(far, (x - cx) * fx + (z - cz) * fz); });
+    nameH = hd;
+    return A(cx + fx * far, cz + fz * far, BANNER_UP);
+  };
+  const moveBanner = () => {
+    const hd = +map.heading || 0;
+    if (nameMk && nameH != null && Math.abs(((hd - nameH + 540) % 360) - 180) > 20) nameMk.position = bannerAt(hd);
+  };
 
   // zoomed out: the site's name tag; zoomed in: the park / temple / road … labels instead
   let detail = [], farOnly = [], detailOn = null;
@@ -221,15 +254,15 @@ export async function build3D(el, ctx) {
         CAL || detail.push(m);
       });
       if (!CAL) {
-        // the site's name, big, over the layout (seen from far out)
-        const [cx, cz] = centre(), P = S.project;
-        const nm = add(new Marker3DElement({ position: A(cx, cz, 60), altitudeMode: 'RELATIVE_TO_GROUND', drawsWhenOccluded: true }));
+        // the site's name on a banner floating above the far edge of the layout, on a thin line down to it,
+        // so it never covers the plots (seen from far out)
+        nameMk = add(new Marker3DElement({ position: bannerAt(+map.heading || geo.view), altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, drawsWhenOccluded: true }));
         const tp = document.createElement('template');
-        tp.innerHTML = svgLabel(`📍 ${P.name || 'Our layout'}`, { bg: P.colors?.accent || '#8c141e', fg: '#ffffff', fs: 20, op: 1 }).s;
-        nm.appendChild(tp);
-        farOnly.push(nm);
+        tp.innerHTML = banner(S.project);
+        nameMk.appendChild(tp);
+        farOnly.push(nameMk);
         // a wide soft glow along the boundary, so the layout stands out from far out
-        farOnly.push(add(new Polyline3DElement({ path: b.map(([x, z]) => A(x, z, 2)), altitudeMode: 'RELATIVE_TO_GROUND', strokeColor: 'rgba(255, 214, 40, 0.45)', strokeWidth: 14, drawsOccludedSegments: true })));
+        farOnly.push(add(new Polyline3DElement({ path: b.map(([x, z]) => A(x, z, 2)), altitudeMode: 'RELATIVE_TO_GROUND', strokeColor: 'rgba(255, 214, 40, 0.45)', strokeWidth: isTall() ? 9 : 14, drawsOccludedSegments: true })));
         // villages, highway, railway around the site, with their distance (as in the 3D view)
         (S.landmarks || []).forEach(l => {
           const road = /\broad\b/.test(l.cls), vil = /village/.test(l.cls);

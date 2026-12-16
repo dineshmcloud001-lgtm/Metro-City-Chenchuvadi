@@ -147,7 +147,7 @@ src/scene/             Three.js: renderer (renders only when something changes),
                        selection, cameras
 src/ui/                top bar, find, colour modes, legend, camera chips, compass, details sheet,
                        plot card, lead form
-src/map/               Google 3D map (+ GLB model of the layout), 2D fallback, Street View, ?calibrate
+src/map/               Google 3D map (+ GLB model of the layout), 2D fallback, ?calibrate (streetview.js is kept but has no button)
 src/analytics/         Vercel analytics, lead sending and retry queue, UTM capture
 apps-script/leads.gs   Google Sheet backend for enquiries
 tools/                 validate-data.mjs, the CAD → layout.json converter (cad-import/), ground height grid (ground/),

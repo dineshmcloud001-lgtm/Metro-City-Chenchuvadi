@@ -6,7 +6,7 @@ import { hasKey, loadGoogle, setErrorHandler, authProblem } from './google-loade
 import { fitGeo } from './geo.js';
 import { build3D } from './map3d.js';
 import { build2D } from './map2d.js';
-import { openSV, closeSV, svOpen, svMessage } from './streetview.js';
+import { closeSV, svOpen, svMessage } from './streetview.js';
 import { calClick, calUI } from './calibrate.js';
 import { CAL } from './shared.js';
 
@@ -42,7 +42,6 @@ export function initMap(h) {
   $('mbFit').onclick = () => (S.mapOn ? GM?.home() : camGo('aerial'));
   $('mbTop').onclick = () => (S.mapOn ? GM?.top() : camGo('top'));
   $('mbRot').onclick = () => (S.mapOn ? GM?.rotate?.(45) : camTurn(45));
-  $('mbSV').onclick = () => (svOpen() ? closeSV() : openSV(geo));
   $('svX').onclick = closeSV;
   const typeLbl = () => { $('mbType').textContent = (mapType === 'HYBRID' ? 'Hide' : 'Show') + ' names'; };
   typeLbl();
