@@ -92,7 +92,8 @@ async function boot() {
     data = await loadAll();
   } catch (e) {
     $('loadingText').textContent = 'Could not load the layout. ' + (e.message || e);
-    $('loading').querySelector('.spin').style.display = 'none';
+    $('loading').querySelector('.wlogo i').style.display = 'none';
+    $('loadOffers').hidden = true;
     return;
   }
   Object.assign(S, data);

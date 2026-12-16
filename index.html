@@ -12,7 +12,34 @@
 <body>
 <div id="app"></div>
 <div id="osmCredit" hidden></div>
-<div id="loading" role="status"><div class="spin"></div><div id="loadingText">Loading layout…</div></div>
+<div id="loading" role="status">
+ <div class="wait">
+  <div class="wlogo"><i></i><img src="/brand/logo-192.png" alt=""></div>
+  <div class="wtxt" id="loadingText">Loading layout…</div>
+  <div class="wofr" id="loadOffers" aria-hidden="true" hidden><span>Offers</span><b></b></div>
+ </div>
+</div>
+<script>
+// Runs at once, before the app's code arrives (the 3D engine is the slow part on phones):
+// the brand colour and a ticker of the current offers (project.json offer.badges) while the layout loads.
+(function () {
+  fetch('/data/project.json').then(function (r) { return r.json(); }).then(function (P) {
+    var L = document.getElementById('loading');
+    if (!L) return;
+    var c = P.colors && P.colors.loading;
+    if (c) document.documentElement.style.setProperty('--load', c);
+    var list = (P.offer && P.offer.badges) || [], el = document.getElementById('loadOffers'), i = 0, t;
+    if (!list.length || !el) return;
+    var b = el.querySelector('b');
+    function show() {
+      if (!L.isConnected) return clearInterval(t);
+      b.textContent = '🎁 ' + list[i++ % list.length];
+      b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
+    }
+    el.hidden = false; show(); t = setInterval(show, 2200);
+  }).catch(function () { /* the app shows its own message if the data cannot load */ });
+})();
+</script>
 
 <header id="top" class="glass">
  <img id="logo" alt="" hidden>
@@ -52,6 +79,7 @@
 </div>
 
 <div id="gmap"><div id="gmapMsg" role="alert"></div></div>
+<button id="mapBack" type="button" hidden>◎ Back to site</button>
 <div id="mapbar" role="toolbar" aria-label="Map controls">
  <button id="mbFit" type="button">Fit</button>
  <button id="mbTop" type="button">Top</button>

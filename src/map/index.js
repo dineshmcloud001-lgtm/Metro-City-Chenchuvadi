@@ -1,5 +1,6 @@
 // Map mode: switches between the Three.js model and the Google satellite view; drives the map bar.
 import { S, $, on, emit, esc } from '../state.js';
+import { waitHTML, runOffers } from '../ui/waiting.js';
 import { pauseRendering, invalidate } from '../scene/renderer.js';
 import { go as camGo, turn as camTurn, stopOrbit, orbiting } from '../scene/cameras.js';
 import { hasKey, loadGoogle, setErrorHandler, authProblem } from './google-loader.js';
@@ -15,7 +16,21 @@ const corners = {};   // filled from map.json in initMap (S.map is not loaded ye
 let geo = null, GM = null, building = null, mapType = 'SATELLITE';
 let handlers = { onPlot() {}, onCommon() {} };
 
-const msg = h => { const m = $('gmapMsg'); m.innerHTML = h || ''; m.classList.toggle('show', !!h); };
+/** h: HTML for the box over the map (null hides it). wait: the branded loading screen with the offers ticker. */
+const msg = (h, wait = false) => {
+  const m = $('gmapMsg');
+  m.innerHTML = h || '';
+  m.classList.toggle('show', !!h);
+  m.classList.toggle('waiting', !!h && wait);
+  if (h && wait) runOffers(m);
+};
+
+/** Resolves once Google's 3D map has drawn its first full view, or after ms (whichever is first). */
+const steady = (m, ms) => new Promise(done => {
+  if (!m) return done();
+  const t = setTimeout(done, ms);
+  m.addEventListener('gmp-steadychange', e => { if (e.isSteady) { clearTimeout(t); done(); } });
+});
 
 const ctx = {
   geo: () => geo,
@@ -52,12 +67,9 @@ export function initMap(h) {
   on('select', n => { if (GM) { GM.select(n); } });
   on('recolor', () => GM?.recolor());
   on('mapNorthUp', () => GM?.northUp?.());
-  on('mapAway', away => {
-    const b = $('mbFit');
-    if (b.classList.contains('hot') === !!away) return;
-    b.classList.toggle('hot', !!away);
-    b.textContent = away ? '◎ Back to site' : 'Fit';
-  });
+  // wandered off the site (or zoomed far out): a big "Back to site" button
+  on('mapAway', away => { $('mapBack').hidden = !away; });
+  $('mapBack').onclick = () => GM?.home();
 
   if (CAL) setMap(true);
 }
@@ -92,7 +104,7 @@ async function ensureMap() {
     msg('<h3>Satellite map – setup needed</h3>Add the GPS position of 2 or more boundary corners to <code>public/data/map.json</code>.<br><br>Easiest: open this page with <code>?calibrate</code> at the end of the address and click each corner on the satellite photo.');
     return;
   }
-  msg('<div class="spin"></div><div style="text-align:center">Loading satellite map…</div>');
+  msg(waitHTML('Loading satellite map…'), true);
   building = (async () => {
     try {
       await loadGoogle();
@@ -109,6 +121,8 @@ async function ensureMap() {
       GM.draw();
       emit('mapHeading', GM.heading());
       if (S.sel != null) { GM.select(S.sel); GM.jumpPlot(S.sel); }
+      // keep the waiting screen up until the 3D photo has filled in (at most 6 s), not over a blurry half-drawn map
+      if (GM.kind === '3d') await steady(el.querySelector('gmp-map-3d'), 6000);
       authProblem() || msg(null);
       CAL && calUI(ctx);
     } catch (e) {

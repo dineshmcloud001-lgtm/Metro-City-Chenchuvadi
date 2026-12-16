@@ -13,6 +13,7 @@ body.map-mode #compass { z-index: 7; }
 #gmap gmp-map-3d, #gmap .g2d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #gmapMsg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; width: min(440px, calc(100% - 32px)); background: #fff; border-radius: 16px; padding: 18px 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); font-size: 14px; line-height: 1.55; display: none; }
 #gmapMsg.show { display: block; }
+#gmapMsg.waiting { background: var(--load); color: #fff; padding: 28px 20px 24px; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); }
 #gmapMsg h3 { margin: 0 0 8px; font-size: 16px; }
 #gmapMsg code { background: #f1f3f5; padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
 #gmapMsg .spin, #svMsg .spin { border-color: rgba(0, 0, 0, .12); border-top-color: var(--acc); margin: 0 auto 10px; }
@@ -21,8 +22,11 @@ body.map-mode #compass { z-index: 7; }
 #mapbar { position: absolute; left: 0; right: 0; bottom: calc(var(--peek) + var(--sab) + 8px); z-index: 6; display: none; gap: 6px; justify-content: center; flex-wrap: wrap; padding: 0 10px; pointer-events: none; transition: opacity .2s; }
 body.map-mode #mapbar { display: flex; }
 #mapbar button { pointer-events: auto; border: 1px solid rgba(0, 0, 0, .08); background: rgba(255, 255, 255, .95); border-radius: 18px; padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); white-space: nowrap; }
-#mapbar button.hot { background: var(--acc); color: #fff; border-color: transparent; animation: mbHot 1.6s ease-in-out 2; }
-@keyframes mbHot { 50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(140, 20, 30, .25), 0 2px 10px rgba(0, 0, 0, .25); } }
+/* shown while the view has wandered off the site */
+#mapBack { position: absolute; left: 50%; bottom: calc(var(--sab) + 140px); z-index: 7; display: none; transform: translateX(-50%); border: 2px solid #f5c518; background: var(--acc); color: #fff; border-radius: 22px; padding: 10px 18px; font: 700 15px/1 "Segoe UI", system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 16px rgba(0, 0, 0, .35); white-space: nowrap; animation: mbHot 1.6s ease-in-out 3; }
+body.map-mode #mapBack:not([hidden]) { display: block; }
+body.sheet-up #mapBack, body.card-open #mapBack, body.lead-open #mapBack { display: none !important; }
+@keyframes mbHot { 50% { transform: translateX(-50%) scale(1.08); } }
 body.no-3d #mbRot { display: none; }
 body.sheet-up #mapbar, body.card-open #mapbar, body.lead-open #mapbar { opacity: 0; }
 body.sheet-up #mapbar *, body.card-open #mapbar *, body.lead-open #mapbar * { pointer-events: none; }
@@ -58,6 +62,8 @@ body.map-mode #calib.on { display: block; }
 
 @media (min-width: 900px) {
   #mapbar { left: 404px; right: 12px; bottom: 14px; }
+  #mapBack { left: calc(404px + (100% - 416px) / 2); bottom: 70px; }
+  body.side-hidden #mapBack { left: 50%; }
   body.side-hidden #mapbar { left: 12px; }
   body.card-open #mapbar { opacity: 1; right: 352px; }
   body.card-open #mapbar button { pointer-events: auto; }

@@ -102,35 +102,49 @@ export async function build3D(el, ctx) {
   map.addEventListener('gmp-headingchange', () => emit('mapHeading', +map.heading || 0));
 
   // Zooming out is capped a little beyond the area box (Google would go out to the whole globe, and coming back
-  // from there takes ages). When the view has wandered off the site, the Fit button turns into "Back to site".
-  let watchF = 0, ready = false;
-  map.addEventListener('gmp-steadychange', e => { if (e.isSteady && !ready) { ready = true; watch(); } });
+  // from there takes ages). The view may wander up to areaRadiusM from the site; past that it eases back once the
+  // finger or mouse lets go (never during a drag: holding the map in place mid-drag felt stuck). Away from the
+  // site, a "Back to site" button shows (index.js).
+  let watchF = 0, ready = false, easing = false;
+  map.addEventListener('gmp-steadychange', e => {
+    if (!e.isSteady) return;
+    if (!ready) { ready = true; watch(); return; }
+    if (easing) { easing = false; return; }
+    pullBack();
+  });
   setTimeout(() => { ready = true; }, 6000);
+  const maxRange = () => startRange() * 1.35;
+  // the ground spot the camera looks at (Google sometimes reports a far view as "range 0, centre lifted up into
+  // the air": then the spot is worked out from the height and the tilt)
+  const lookAt = () => {
+    const c = map.center; if (!c) return null;
+    const r = +map.range || 0, up = (+c.altitude || GA) - GA;
+    if (!(up > 30 && r < 1)) return { lat: c.lat, lng: c.lng, r, lifted: false };
+    const t = Math.min((+map.tilt || 0) * DG, 80 * DG), h = (+map.heading || 0) * DG, d = up * Math.tan(t);
+    return { lat: c.lat + (d * Math.cos(h)) / 111320, lng: c.lng + (d * Math.sin(h)) / (111320 * Math.cos(c.lat * DG)), r: up / Math.cos(t), lifted: true };
+  };
+  const fromSite = L => { const [sx, sz] = centre(), [x, z] = geo.loc(L.lat, L.lng); return { d: Math.hypot(x - sx, z - sz), x, z, sx, sz }; };
+  const pullBack = () => {
+    if (!geo || !ar || CAL) return;
+    const L = lookAt(); if (!L) return;
+    const f = fromSite(L), maxR = maxRange();
+    if (f.d <= ar.r && L.r <= maxR * 1.02 && !L.lifted) return;
+    const k = Math.min(1, ar.r / (f.d || 1)), c = geo.ll(f.sx + (f.x - f.sx) * k, f.sz + (f.z - f.sz) * k);
+    easing = true;
+    map.flyCameraTo({ endCamera: { center: { ...c, altitude: GA }, range: Math.min(L.r, maxR), tilt: +map.tilt || 0, heading: +map.heading || 0 }, durationMillis: 700 });
+  };
   const watch = () => {
     if (watchF || !geo) return;
     watchF = requestAnimationFrame(() => {
       watchF = 0;
-      const maxR = startRange() * 1.35;
-      let r = +map.range || 0, c = map.center; if (!c) return;
-      // Google sometimes stores a far view as "range 0, centre lifted up into the air": turn that back into
-      // the ground point the camera looks at, so the cap below works and the view does not drift off the site.
-      const up = (+c.altitude || GA) - GA;
       if (!ready) { ptr && ptr.update(); return; }   // still settling on the opening view: leave Google's numbers alone
-      if (up > 30 && r < 1) {
-        const t = (+map.tilt || 0) * DG, h = (+map.heading || 0) * DG, d = up * Math.tan(Math.min(t, 80 * DG));
-        const lat = c.lat + (d * Math.cos(h)) / 111320, lng = c.lng + (d * Math.sin(h)) / (111320 * Math.cos(c.lat * DG));
-        r += up / Math.cos(Math.min(t, 80 * DG));
-        c = { lat, lng, altitude: GA };
-        map.center = c; map.range = Math.min(r, maxR);
-      } else if (r > maxR) map.range = maxR;
-      // keep the spot looked at within areaRadiusM of the site (the bounds only hold the camera itself)
-      if (ar) {
-        const [sx, sz] = centre(), [x, z] = geo.loc(c.lat, c.lng), d = Math.hypot(x - sx, z - sz);
-        if (d > ar.r) { const k = ar.r / d; c = { ...geo.ll(sx + (x - sx) * k, sz + (z - sz) * k), altitude: c.altitude }; map.center = c; }
-      }
-      const [cx, cz] = centre(), [x, z] = geo.loc(c.lat, c.lng), rr = Math.min(r, maxR);
-      emit('mapAway', rr > startRange() * 1.15 || Math.hypot(x - cx, z - cz) > Math.max(siteSpan() * 1.6, rr * 0.45));
-      setDetail(rr < DETAIL_R);
+      const L = lookAt(); if (!L) return;
+      const maxR = maxRange();
+      if (!L.lifted && L.r > maxR) map.range = maxR;   // a wall when zooming out
+      const rr = Math.min(L.r, maxR), { d } = fromSite(L);
+      const away = rr > startRange() * 1.15 || d > Math.max(siteSpan() * 1.6, rr * 0.45);
+      emit('mapAway', away);
+      setDetail(rr < DETAIL_R, rr >= DETAIL_R || away);
       moveBanner();
       ptr && ptr.update();
     });
@@ -154,13 +168,12 @@ export async function build3D(el, ctx) {
     if (nameMk && nameH != null && Math.abs(((hd - nameH + 540) % 360) - 180) > 20) nameMk.position = bannerAt(hd);
   };
 
-  // zoomed out: the site's name tag; zoomed in: the park / temple / road … labels instead
-  let detail = [], farOnly = [], detailOn = null;
-  const setDetail = v => {
-    if (v === detailOn) return;
-    detailOn = v;
-    detail.forEach(m => (v ? m.isConnected || map.appendChild(m) : m.remove()));
-    farOnly.forEach(m => (v ? m.remove() : m.isConnected || map.appendChild(m)));
+  // zoomed out (or wandered off): the site's name banner; zoomed in: the park / temple / road … labels
+  let detail = [], farOnly = [], detailOn = null, farOn = null;
+  const show = (list, v) => list.forEach(m => (v ? m.isConnected || map.appendChild(m) : m.remove()));
+  const setDetail = (near, far) => {
+    if (near !== detailOn) { detailOn = near; show(detail, near); }
+    if (far !== farOn) { farOn = far; show(farOnly, far); }
   };
 
   // Where a spot lands on the screen, from the camera numbers (Google gives no projection for the 3D map).
@@ -180,7 +193,9 @@ export async function build3D(el, ctx) {
     return { x: innerWidth / 2 + (dot(d, rt) / zz) * F, y: innerHeight / 2 - (dot(d, u) / zz) * F, behind: zf <= 0 };
   };
   const ptr = geo && !CAL ? makePointers({
-    id: 'lmkMap', marks: S.landmarks || [], changed: () => watch(),
+    id: 'lmkMap', changed: () => watch(),
+    // the landmarks, and the site itself (its pointer shows while the site is off screen; a tap goes back to it)
+    marks: [...(S.landmarks || []), { text: S.project.name || 'Site', short: '◎ ' + (S.project.name || 'Site'), cls: 'site', x: centre()[0], z: centre()[1], onTap: () => G.home() }],
     near: () => (+map.range || 0) < startRange() * 0.5,
     project: it => project(it.x, it.z),
     onScreen: R => ({ l: R.l, r: innerWidth - 30, t: 30, b: innerHeight - 30 }),
@@ -256,7 +271,9 @@ export async function build3D(el, ctx) {
       if (!CAL) {
         // the site's name on a banner floating above the far edge of the layout, on a thin line down to it,
         // so it never covers the plots (seen from far out)
-        nameMk = add(new Marker3DElement({ position: bannerAt(+map.heading || geo.view), altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, drawsWhenOccluded: true }));
+        // (a tap on it goes back to the opening view)
+        nameMk = add(new (Marker3DInteractiveElement || Marker3DElement)({ position: bannerAt(+map.heading || geo.view), altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, drawsWhenOccluded: true }));
+        Marker3DInteractiveElement && nameMk.addEventListener('gmp-click', () => G.home());
         const tp = document.createElement('template');
         tp.innerHTML = banner(S.project);
         nameMk.appendChild(tp);
@@ -271,7 +288,8 @@ export async function build3D(el, ctx) {
           t2.innerHTML = svgLabel(l.text, road ? { bg: '#14161a', fg: '#ffffff', fs: 13, op: 0.9 } : { fs: vil ? 14 : 12, op: 0.92 }).s;
           m.appendChild(t2);
         });
-        setDetail((+map.range || 0) < DETAIL_R);
+        detailOn = farOn = null;
+        setDetail((+map.range || 0) < DETAIL_R, (+map.range || 0) >= DETAIL_R);
       }
       G.select(sel);
     },

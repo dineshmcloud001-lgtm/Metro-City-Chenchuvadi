@@ -43,14 +43,15 @@ export function makePointers({ id, marks, project, near, changed, before, onScre
   document.body.appendChild(box);
   const items = marks.map(m => {
     const el = document.createElement('div');
-    el.className = 'lmk' + (/\broad\b/.test(m.cls) ? ' road' : '');
-    const short = esc(m.text.split(' · ').pop()), full = esc(m.text);   // arrow + distance; the name on a tap
+    el.className = 'lmk' + (/\broad\b/.test(m.cls) ? ' road' : '') + (/\bsite\b/.test(m.cls) ? ' site' : '');
+    const short = esc(m.short || m.text.split(' · ').pop()), full = esc(m.text);   // arrow + distance; the name on a tap
     el.innerHTML = `<i>${ARROW}</i><span>${short}</span>`;
     box.appendChild(el);
     const it = { ...m, el, arrow: el.firstChild, w: 0, h: 0, shown: false, timer: 0 };
     const setText = open => { el.lastChild.innerHTML = open ? full : short; el.classList.toggle('open', open); it.w = 0; changed(); };
     el.addEventListener('click', e => {
       e.stopPropagation();
+      if (m.onTap) return m.onTap();
       clearTimeout(it.timer);
       setText(true);
       it.timer = setTimeout(() => setText(false), OPEN_MS);

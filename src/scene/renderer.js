@@ -22,6 +22,7 @@ export function initRenderer(el, site) {
     powerPreference: 'high-performance',
   });
   renderer.setPixelRatio(Math.min(devicePixelRatio, LOW ? 1.5 : 2));
+  fullPR = curPR = renderer.getPixelRatio();
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
@@ -110,14 +111,44 @@ let paused = false;
 export const pauseRendering = v => { paused = v; if (!v) dirty = true; };
 export const beforeRender = new Set();
 
+/* Depth precision: with the near plane fixed at 1 m, a view from 1.5 km away can only tell surfaces ~13 cm apart,
+   so the roads, shoulders and water lying a few cm above the ground fought with it and flickered while moving.
+   The near plane now follows the zoom (as far out as is safe for the camera's height), which keeps the depth
+   steps around a millimetre at every distance. */
+function fitNear() {
+  const d = camera.position.distanceTo(controls.target);
+  const n = Math.min(80, Math.max(0.3, Math.min(d * 0.05, Math.max(1, camera.position.y) * 0.5)));
+  if (Math.abs(n - camera.near) > camera.near * 0.15) { camera.near = n; camera.updateProjectionMatrix(); }
+}
+
+/* Smooth on slower devices: if frames take too long while the view is moving, draw with fewer pixels during
+   the move (never below 1 pixel per screen pixel), then redraw at full sharpness as soon as the view is still. */
+let fullPR = 1, movePR = 0, curPR = 1, lastDraw = 0, slow = 0, stillSince = 0;
+function setPR(pr) { if (pr !== curPR) { curPR = pr; renderer.setPixelRatio(pr); labelRenderer.setSize(innerWidth, innerHeight); } }
+
 function frame(t) {
   requestAnimationFrame(frame);
   if (paused) return;
   let active = false;
   for (const f of tickers) { if (f(t) === false) tickers.delete(f); else active = true; }
   const moved = controls.update();
-  if (moved || active || dirty) {
+  const moving = moved || active;
+  if (moving) {
+    if (movePR && curPR !== movePR) setPR(movePR);
+    const dt = t - lastDraw;
+    if (lastDraw && dt < 200) {
+      slow = dt > 26 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 10 && curPR > 1) { movePR = Math.max(1, Math.round((curPR - 0.25) * 4) / 4); setPR(movePR); slow = 0; }
+    }
+    stillSince = 0;
+  } else if (curPR !== fullPR) {
+    if (!stillSince) stillSince = t;
+    else if (t - stillSince > 250) { setPR(fullPR); dirty = true; }
+  }
+  if (moving || dirty) {
     dirty = false;
+    lastDraw = t;
+    fitNear();
     beforeRender.forEach(f => f());
     renderer.render(scene, camera);
     labelRenderer.render(scene, camera);
@@ -166,10 +197,14 @@ function twistToTurn(el) {
  *  A label with userData.maxZoom also hides until the view is zoomed in that close (camera to target, m). */
 export function distanceCulling(group) {
   const v = new THREE.Vector3();
+  let list = null, count = -1;   // the labels, collected once (walking the whole scene every frame was slow)
   beforeRender.add(() => {
     const zoom = camera.position.distanceTo(controls.target);
-    group.traverse(o => {
-      if (!o.isCSS2DObject || !isFinite(o.userData.maxDist)) return;
+    if (!list || count !== group.children.length) {
+      list = []; count = group.children.length;
+      group.traverse(o => { if (o.isCSS2DObject && isFinite(o.userData.maxDist)) list.push(o); });
+    }
+    list.forEach(o => {
       o.getWorldPosition(v);
       const show = v.distanceTo(camera.position) < o.userData.maxDist && !(zoom >= o.userData.maxZoom);
       if (o.visible !== show) o.visible = show;
