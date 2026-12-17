@@ -1,6 +1,6 @@
 // Skippable lead form shown before WhatsApp opens (spec 5.1). Opened for a plot (plot card) or with no plot
 // (the Offers button: a general enquiry about offers and prices).
-import { S, $, esc, statusOf } from '../state.js';
+import { S, $, on, esc, statusOf } from '../state.js';
 import { fill } from '../data/units.js';
 import { sendLead, sendSkip } from '../analytics/leads.js';
 import { waMessage, openWhatsApp, clean } from './plotCard.js';
@@ -26,6 +26,7 @@ export function initLeadForm() {
   $('leadSkip').addEventListener('click', skip);
   $('leadX').addEventListener('click', close);
   addEventListener('keydown', e => { if (e.key === 'Escape' && $('lead').classList.contains('open')) close(); });
+  on('closePopups', () => { if ($('lead').classList.contains('open')) close(); });
 }
 
 export function openLeadForm(n = null) {

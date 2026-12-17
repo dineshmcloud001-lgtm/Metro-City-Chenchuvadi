@@ -3,6 +3,7 @@ import './styles/base.css';
 import './styles/sheet.css';
 import './styles/card.css';
 import './styles/map.css';
+import './styles/promo.css';
 import { S, $, on, emit, plot, isDesktop } from './state.js';
 import { loadAll } from './data/load.js';
 import { buildScene } from './scene/index.js';
@@ -19,7 +20,9 @@ import { initChips } from './ui/chips.js';
 import { initCompass } from './ui/compass.js';
 import { initViewSwitch } from './ui/viewSwitch.js';
 import { initActions } from './ui/actions.js';
-import { initHint } from './ui/hint.js';
+import { initHighlights } from './ui/highlights.js';
+import { initLocality } from './ui/locality.js';
+import { initPromo } from './ui/promo.js';
 import { initSheet, setSheet, peekPx } from './ui/sheet.js';
 import { initCard, showPlot, showCommon, closeCard, plotUrl } from './ui/plotCard.js';
 import { initLeadForm } from './ui/leadForm.js';
@@ -107,15 +110,20 @@ async function boot() {
   initCard();
   initLeadForm();
   initActions();
+  initHighlights();
+  initLocality();
+  initPromo();
   on('mode', () => { recolor(); renderLegend(); emit('recolor'); });
   initLayers();
   initMap({ onPlot: (n, fly) => select(n, { fly }), onCommon: id => { deselect(); showCommon(id); } });
   initChips();
-  // Switching between 3D View and Map View starts the other view afresh: any open plot card closes and the
-  // view goes back to its opening position.
+  // Switching between 3D View and Map View starts the other view afresh: every popup closes (plot card,
+  // Locality, Highlights, Offers form, and on phones the Site Details sheet) and the view goes back to its
+  // opening position.
   const switchView = onMap => {
     if (onMap === !!S.mapOn) return;
-    deselect(); closeCard();
+    deselect(); closeCard(); emit('closePopups');
+    if (!isDesktop()) setSheet('peek');
     setMap(onMap);
     if (onMap) resetMapView();
     else { stopOrbit(); jumpCam('aerial'); emit('camera', 'aerial'); }
@@ -136,7 +144,6 @@ async function boot() {
   $('loading').style.opacity = '0';
   setTimeout(() => $('loading').remove(), 450);
   if (plot(n)) setTimeout(() => select(n, { fly: true }), 350);
-  else initHint();
   if (S.qs.get('view') === 'map') setMap(true);
 
   setTimeout(flushQueue, 2500);   // retry leads that could not be sent on an earlier visit

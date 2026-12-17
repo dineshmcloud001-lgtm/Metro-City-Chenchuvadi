@@ -1,4 +1,4 @@
-// Details sheet: peek row + Layout / Locality / Rules tabs built from project.json.
+// Details sheet: peek row + Layout / Rules tabs built from project.json (Locality has its own footer button: locality.js).
 // Phones: hidden until the Site Details button opens it as a pop-up (close: ✕, tap outside, drag down, Esc).
 // Desktop: side panel toggled by ⓘ or Site Details. ('peek' is the closed state on phones.)
 import { S, $, esc, emit, isDesktop } from '../state.js';

@@ -1,0 +1,54 @@
+/* The sales badge (src/ui/promo.js): the small 30% button and the big badge it pops. */
+
+/* --- the button: a round red badge with a gold rim and just the value (30%), bottom left just above the camera
+   chips (Aerial 3D …) or, in Map View, the map buttons; above the OpenStreetMap credit on phones --- */
+#promoBtn { position: absolute; z-index: 7; left: 12px; bottom: calc(var(--foot, 0px) + var(--sab) + 24px); overflow: hidden; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border-radius: 50%; border: 2.5px solid #f4c542; background: radial-gradient(circle at 50% 35%, #e3262f, #8a0b12 75%); box-shadow: 0 3px 12px rgba(120, 10, 15, .45), 0 0 0 1px rgba(122, 74, 0, .55); cursor: pointer; transition: opacity .25s, transform .15s; animation: pbGlow 2.4s ease-in-out infinite; }
+#promoBtn[hidden] { display: none; }
+#promoBtn:active { transform: scale(.95); }
+#promoBtn .pv { font: 900 17px/1 "Arial Black", "Segoe UI Black", "Segoe UI", system-ui, sans-serif; letter-spacing: -.03em; background: linear-gradient(180deg, #fffbe0 0%, #ffd94f 40%, #f0a500 70%, #ffe27a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1.5px 0 #6b3a00); }
+body.map-mode #promoBtn { bottom: calc(var(--sab) + 124px); }
+/* desktop: at the left end of the free area (right of the side panel), above the chips / map buttons */
+@media (min-width: 900px) {
+  #promoBtn, body.map-mode #promoBtn { left: 404px; bottom: 66px; }
+  body.side-hidden #promoBtn { left: 12px; }
+}
+/* a light sweep across the button now and then */
+#promoBtn::after { content: ''; position: absolute; top: -10px; bottom: -10px; left: -40%; width: 30%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); transform: skewX(-20deg); animation: pbShine 3.6s ease-in-out infinite; pointer-events: none; }
+@keyframes pbShine { 0%, 62% { left: -40%; } 100% { left: 130%; } }
+@keyframes pbGlow { 0%, 100% { box-shadow: 0 3px 12px rgba(120, 10, 15, .45), 0 0 0 1px rgba(122, 74, 0, .55); } 50% { box-shadow: 0 3px 16px rgba(255, 190, 40, .75), 0 0 0 1px rgba(122, 74, 0, .55); } }
+
+/* only in the opening (wide) view: it fades out with the landmark arrows once the view zooms in,
+   and hides while a dialog or the details sheet is open */
+body:not(.map-mode):has(#lmk.near) #promoBtn, body.map-mode:has(#lmkMap.near) #promoBtn { opacity: 0; pointer-events: none; }
+body.sheet-up #promoBtn, body.card-open #promoBtn, body.lead-open #promoBtn { visibility: hidden; }
+
+/* --- the big badge --- */
+#promo { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; cursor: pointer; background: radial-gradient(circle at 50% 46%, rgba(255, 196, 60, .38), rgba(60, 0, 4, .55) 45%, rgba(0, 0, 0, .62)); }
+#promo[hidden] { display: none; }
+#promo.in { animation: pFade .25s ease-out both; }
+#promo.out { animation: pFade .3s ease-in reverse both; }
+#promo .pcard { position: relative; display: flex; flex-direction: column; align-items: center; width: min(92vw, 460px); }
+#promo.in .pcard { animation: pPop .55s cubic-bezier(.2, 1.4, .4, 1) both; }
+#promo.out .pcard { animation: pAway .3s ease-in both; }
+/* light rays turning behind the badge */
+#promo .pcard::before { content: ''; position: absolute; left: 50%; top: 42%; width: 160%; aspect-ratio: 1; translate: -50% -50%; z-index: -1; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 220, 120, .28) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent); mask: radial-gradient(closest-side, #000 20%, transparent); animation: pRays 8s linear infinite; }
+#promo .pv { position: relative; z-index: 1; margin-bottom: -.2em; font: 900 min(34vw, 170px)/1 "Arial Black", "Segoe UI Black", "Segoe UI", system-ui, sans-serif; letter-spacing: -.03em; background: linear-gradient(180deg, #fffbe6 0%, #ffe680 22%, #ffc21a 45%, #e08e00 62%, #ffd257 80%, #fff1b0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #a86200) drop-shadow(0 6px 0 #6b3a00) drop-shadow(0 12px 18px rgba(0, 0, 0, .55)); }
+#promo .rb { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; padding: .55em 15% .5em; box-sizing: border-box; border-radius: 20px; border: 3px solid #f4c542; background: linear-gradient(180deg, #e0242c 0%, #a5111a 55%, #6d070d 100%); box-shadow: 0 0 0 2px #7a4a00, 0 0 28px rgba(255, 190, 60, .65), inset 0 2px 0 rgba(255, 255, 255, .25); font-size: min(9vw, 42px); }
+#promo .l1, #promo .l2 { font: 900 1em/1.08 "Arial Black", "Segoe UI Black", "Segoe UI", system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+#promo .l1 { color: #fff; text-shadow: 0 3px 0 #5a0408, 0 5px 10px rgba(0, 0, 0, .4); }
+#promo .l2 { font-size: .86em; background: linear-gradient(180deg, #fff6c8, #ffd23d 50%, #d98a00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #5a0408); }
+#promo .lau { position: absolute; bottom: 8%; width: 11%; height: 76%; }
+#promo .lau.l { left: 3%; }
+#promo .lau.r { right: 3%; transform: scaleX(-1); }
+#promo .pt { margin: 12px 6px 0; max-width: 420px; font: 600 12.5px/1.4 "Segoe UI", system-ui, sans-serif; color: #fff; text-align: center; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
+#promo .pt:empty { display: none; }
+
+@keyframes pFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pPop { from { transform: translate(calc(var(--ox, 50vw) - 50vw), calc(var(--oy, 50vh) - 50vh)) scale(.12); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes pAway { to { transform: scale(.85); opacity: 0; } }
+@keyframes pRays { to { rotate: 360deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #promoBtn, #promoBtn::after, #promo .pcard::before { animation: none; }
+  #promo.in .pcard, #promo.out .pcard { animation-duration: .01s; }
+}

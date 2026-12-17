@@ -48,7 +48,6 @@
  <button class="ib on" id="infoBtn" type="button" aria-label="Show or hide details" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
 </header>
 
-<div id="hint" aria-hidden="true"></div>
 
 <form id="findBox" class="glass" role="search" autocomplete="off">
  <label class="sr" for="q">Plot number</label>
@@ -106,10 +105,13 @@
  <div id="tabBodies"></div>
 </section>
 <div id="footbar" aria-hidden="true"></div>
+<button type="button" id="promoBtn" hidden><b class="pv"></b></button>
 <nav id="actions" aria-label="Contact and details">
  <button class="act" id="waBtn" type="button" aria-label="WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg><span>WhatsApp</span></button>
- <a class="act" id="igBtn" href="#" target="_blank" rel="noopener" aria-label="Instagram" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f9a825"/><stop offset=".45" stop-color="#e1306c"/><stop offset="1" stop-color="#7b3fe4"/></linearGradient></defs><g fill="none" stroke="url(#igGrad)" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/></g><circle cx="17.4" cy="6.6" r="1.35" fill="url(#igGrad)"/></svg><span>Instagram</span></a>
- <button class="act" id="offerBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1.2C7 8 9.5 8 12 8zM12 8c1.5-3 5-3.5 5-1.2C17 8 14.5 8 12 8z"/></svg><span id="offerLbl">Offers</span></button>
+ <a class="act" id="igBtn" href="#" target="_blank" rel="noopener" aria-label="Instagram" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f9a825"/><stop offset=".45" stop-color="#e1306c"/><stop offset="1" stop-color="#7b3fe4"/></linearGradient></defs><g fill="none" stroke="url(#igGrad)" stroke-width="2.7"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/></g><circle cx="17.4" cy="6.6" r="1.35" fill="url(#igGrad)"/></svg><span>Instagram</span></a>
+ <button class="act" id="hlBtn" type="button" aria-label="Highlights" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span>Highlights</span></button>
+ <button class="act" id="locBtn" type="button" aria-label="Locality" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg><span>Locality</span></button>
+ <button class="act" id="offerBtn" type="button" aria-label="Offers"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1.2C7 8 9.5 8 12 8zM12 8c1.5-3 5-3.5 5-1.2C17 8 14.5 8 12 8z"/></svg><span id="offerLbl">Offers</span></button>
  <button class="act" id="detBtn" type="button" aria-controls="sheet">Site Details</button>
 </nav>
 
@@ -121,6 +123,23 @@
   <button class="wa" id="cWa" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg><span id="cWaText">Enquire on WhatsApp</span></button>
   <button class="shr" id="cShare" type="button">Share this plot</button>
   <div class="note" id="cNote"></div>
+ </div>
+</section>
+
+<div id="promo" aria-live="polite" hidden>
+ <div class="pcard"><div class="pv"></div><div class="rb"><svg class="lau l" viewBox="0 0 40 64" aria-hidden="true"></svg><svg class="lau r" viewBox="0 0 40 64" aria-hidden="true"></svg><b class="l1"></b><b class="l2"></b></div><p class="pt"></p></div>
+</div>
+<section id="loc" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="locTitle">
+ <div class="body">
+  <div class="hd"><h2 id="locTitle">Locality</h2><button class="x" id="locX" type="button" aria-label="Close">×</button></div>
+  <div id="locBody"></div>
+ </div>
+</section>
+
+<section id="hl" class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="hlTitle">
+ <div class="body">
+  <div class="hd"><h2 id="hlTitle">Highlights</h2><button class="x" id="hlX" type="button" aria-label="Close">×</button></div>
+  <ul class="hlgrid" id="hlList"></ul>
  </div>
 </section>
 

@@ -33,24 +33,29 @@
    (the details sheet stays hidden until Site Details is tapped). Desktop: stacked bottom right, above the compass;
    Site Details shows there only while the side panel is closed. */
 #actions { position: absolute; left: 50%; bottom: calc(var(--sab) + 9px); transform: translateX(-50%); z-index: 8; display: flex; gap: 6px; transition: opacity .2s; }
-.act { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255, 255, 255, .75); background: rgba(255, 255, 255, .42); backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2); border-radius: 20px; padding: 9px 14px; font-size: 13.5px; font-weight: 700; color: #1d2430; text-shadow: 0 0 6px rgba(255, 255, 255, .8); box-shadow: 0 2px 10px rgba(20, 30, 50, .22); cursor: pointer; white-space: nowrap; }
-.act:hover { background: rgba(255, 255, 255, .62); }
-.act svg { width: 18px; height: 18px; flex: none; }
-#waBtn { color: #0f7a3d; }
+.act { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #fff; background: rgba(255, 255, 255, .86); backdrop-filter: blur(8px) saturate(1.3); -webkit-backdrop-filter: blur(8px) saturate(1.3); border-radius: 20px; padding: 9px 14px; font-size: 13.5px; font-weight: 800; color: #111827; box-shadow: 0 3px 12px rgba(20, 30, 50, .3); cursor: pointer; white-space: nowrap; }
+.act:hover { background: #fff; }
+.act svg { width: 20px; height: 20px; flex: none; }
+/* bright, solid icon colours; the star and pin get a darker outline so they read bold */
+#waBtn { color: #0e9f4a; }
 a.act { text-decoration: none; }
 .act[hidden] { display: none; }
 #igBtn { color: #b5245c; }
-/* phones: WhatsApp and Instagram as round icons, so the row fits */
-@media (max-width: 899.98px) { #waBtn, #igBtn { padding: 9px 10px; } #waBtn span, #igBtn span { display: none; } #waBtn svg { width: 19px; height: 19px; } }
-#offerBtn svg { color: #c2410c; }
+/* phones: WhatsApp, Instagram, Highlights, Locality and Offers as round icons, so the row fits */
+@media (max-width: 899.98px) { #waBtn, #igBtn, #hlBtn, #locBtn, #offerBtn { padding: 8px 9px; } #waBtn span, #igBtn span, #hlBtn span, #locBtn span, #offerBtn span { display: none; } #actions .act svg { width: 23px; height: 23px; } }
+#locBtn svg { color: #1877f2; }
+#locBtn svg path { stroke: #0b4aa8; stroke-width: .9; }
+#hlBtn svg { color: #ffb300; }
+#hlBtn svg path { stroke: #b06d00; stroke-width: 1.3; stroke-linejoin: round; }
+#offerBtn svg { color: #ea4d0c; }
 body.sheet-up #actions, body.card-open #actions, body.lead-open #actions { opacity: 0; pointer-events: none; }
-/* Phones: a footer bar docked to the bottom edge holds the two button rows (camera chips or map buttons above,
-   contact buttons below), so they sit on a footer instead of floating over the view. */
+/* Phones: the two button rows (camera chips or map buttons above, contact buttons below) are docked at the
+   bottom edge as a see-through footer: #footbar draws nothing, it only marks the footer's area for the
+   landmark arrows (pointers.js). */
 #footbar { display: none; }
 @media (max-width: 899.98px) {
   :root { --foot: 104px; }
-  #footbar { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--foot) + var(--sab)); z-index: 5; background: rgba(255, 255, 255, .9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; box-shadow: 0 -4px 18px rgba(20, 30, 50, .14); pointer-events: none; transition: opacity .2s; }
-  body.sheet-up #footbar, body.card-open #footbar, body.lead-open #footbar { opacity: 0; }
+  #footbar { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--foot) + var(--sab)); z-index: 5; pointer-events: none; }
   #actions { bottom: calc(var(--sab) + 8px); }
   #dock { bottom: calc(var(--sab) + 52px); }
   #rotBtn { bottom: calc(var(--foot) + var(--sab) + 10px); }

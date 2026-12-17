@@ -29,7 +29,7 @@ Useful addresses:
 | File | Holds | Who changes it |
 |---|---|---|
 | `layout.json` | Plot shapes, numbers, areas, facing, roads, common-use sites, cameras. Generated, so don't edit it by hand | Rebuilt with `tools/cad-import/` |
-| `project.json` | Name, approval, contact numbers, WhatsApp messages, colours, the Details tabs | By hand |
+| `project.json` | Name, approval, contact numbers, WhatsApp messages, colours, the Details tabs, the Highlights list (star button; icons: power, water, road, trees, park, solar, star), the Locality list (pin button; group icons: school, road, hospital, temple, nature, work; items are [name, distance]; distances show only with "showDistance": true), the 30% sales badge ("promo": value, two lines, terms for the *, seconds on screen; show: false hides it) | By hand |
 | `map.json` | GPS of boundary corners, map type, ground height grid. No API key here | By hand or with `?calibrate` |
 | `plot-status.json` | `"plot number": "sold" \| "booked"` (missing = available) | Sales team, often |
 | `surroundings.json` | The real neighbourhood for the 3D view: wind turbines, roads, railway, power lines, water, village names (OpenStreetMap). Optional | Rebuilt with `tools/surroundings/` |

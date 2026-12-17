@@ -9,5 +9,6 @@ export function initActions() {
   const ig = P.contact?.instagram;
   if (ig && /^https:\/\//.test(ig)) { $('igBtn').href = ig; $('igBtn').hidden = false; }
   $('offerLbl').textContent = P.offer?.button || 'Offers';
+  $('offerBtn').setAttribute('aria-label', $('offerLbl').textContent);   // phones show only the icon
   $('offerBtn').addEventListener('click', () => openLeadForm(null));
 }

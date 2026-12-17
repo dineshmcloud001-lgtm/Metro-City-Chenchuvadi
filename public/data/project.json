@@ -2,7 +2,7 @@
   "name": "Metro City",
   "nameLocal": "மெட்ரோ சிட்டி",
   "promoter": "Zyion Promoters",
-  "approvalLine": "DTCP Regularisation No. 287/2018",
+  "approvalLine": "DTCP Approved Layout",
   "approvalShort": "DTCP Reg. 287/2018",
   "place": "Chenchuvadi, Pollachi",
   "addressLocal": "செஞ்சுவாடி ஊராட்சி · பொள்ளாச்சி தெற்கு ஒன்றியம் · பொள்ளாச்சி வட்டம் · கோயம்புத்தூர் மாவட்டம்",
@@ -32,6 +32,93 @@
     "facebook": "https://www.facebook.com/profile.php?id=61595405464530",
     "instagram": "https://www.instagram.com/sofiasanjeevi?cnvx=MXBjc2h2bHJzZThnMw==",
     "office": "1166, Maruvarasi Commercial Complex, 2nd Floor, Chinthamani Bus Stop, Trichy Road, Ramanathapuram, Coimbatore 641045"
+  },
+  "locality": {
+    "_help": "The Locality button in the footer (location pin). groups: icon (school, road, hospital, temple, nature, work), h = heading, items = [name, distance]; leave the distance empty when it is not known. Distances are shown only when showDistance is true (then add a note such as: Distances are approximate).",
+    "showDistance": false,
+    "title": "Locality",
+    "intro": "Chenchuvadi, on the Chinchuvadi – Udumalai road, between Pollachi and Udumalaipettai.",
+    "groups": [
+      {
+        "icon": "school",
+        "h": "Education & institutions",
+        "items": [
+          ["Govt Hr. Sec. School, Komangalam Pudur", "2 km"],
+          ["Kamalam College of Arts & Science", "2 km"],
+          ["Wisdom School of Management", ""],
+          ["Vidyasagar College of Arts & Science", ""],
+          ["Sree Saraswathi Thiyagaraja College", ""],
+          ["Poolankinar Govt Hr. Sec. School", "7 km"],
+          ["Vidhya Nethra Matric (Hr. Sec.) School, CBSE", "8 km"]
+        ]
+      },
+      {
+        "icon": "road",
+        "h": "Transport & connectivity",
+        "items": [
+          ["Pollachi – Udumalaipet highway", "100 m"],
+          ["Udumalai old bypass road", "700 m"],
+          ["Anthiyur bus stop", "900 m"],
+          ["Comangalam (Komangalam) railway station", "1.5 km"],
+          ["Pollachi – Udumalai NH 83 toll", "1.5 km"],
+          ["Udumalai town", "7.5 km"],
+          ["Pollachi town", "20 km"],
+          ["Palani", "40 km"]
+        ]
+      },
+      {
+        "icon": "hospital",
+        "h": "Health care",
+        "items": [
+          ["Indian Multi Specialty Hospital", "8 km"],
+          ["Udumalai Government Hospital", "9 km"],
+          ["Arathana Hospital", ""],
+          ["Pills Hospital", ""],
+          ["Prabhu Hospital", ""]
+        ]
+      },
+      {
+        "icon": "temple",
+        "h": "Places of worship",
+        "items": [
+          ["Sri Subramania Swamy Kovil", ""],
+          ["Arulmigu Amanalingeswarar Kovil", ""],
+          ["Arulmigu Masani Amman Temple", ""],
+          ["Palani Murugan temple", "40 km"]
+        ]
+      },
+      {
+        "icon": "nature",
+        "h": "Nature & tourist places",
+        "items": [
+          ["Thirumoorthy Waterfalls", "20 km"],
+          ["Amaravathi Dam", ""],
+          ["Monkey Falls", ""],
+          ["Aliyar Dam", ""],
+          ["Anamalai Tiger Reserve", ""]
+        ]
+      },
+      {
+        "icon": "work",
+        "h": "Work nearby",
+        "items": [
+          ["VVDN Technologies", "900 m"]
+        ]
+      }
+    ],
+    "note": ""
+  },
+  "highlights": {
+    "_help": "The star (Highlights) button in the footer. icon: power, water, road, trees, park, solar, star. Remove all items to hide the button.",
+    "title": "Highlights",
+    "items": [
+      { "icon": "power", "text": "EB Line" },
+      { "icon": "water", "text": "24/7 Water Facility" },
+      { "icon": "road", "text": "Black Top Road" },
+      { "icon": "trees", "text": "Road Side Trees" },
+      { "icon": "park", "text": "Park Development" },
+      { "icon": "solar", "text": "Solar Lamp Post" }
+    ]
   },
   "messages": {
     "lead": "Hi, I'm {name}. Is plot {n} in {layout} still available? Please share the price and details.",
@@ -91,6 +178,15 @@
     },
     "kerb": ["#f6b80d", "#22252a"],
     "plotHouses": false
+  },
+  "promo": {
+    "_help": "The 30% button under the colour key (opening view of 3D View and Map View). A tap shows the big badge for 'seconds'. terms: the small print for the * (leave empty for no *). show: false hides it.",
+    "show": true,
+    "value": "30%",
+    "line1": "Buy back",
+    "line2": "Assurance",
+    "terms": "We sell your plot for you at a 30% higher price after one year. Conditions apply.",
+    "seconds": 2
   },
   "offer": {
     "badges": ["Spot booking discount", "Free patta transfer", "Easy instalments", "Gifts", "Free site-visit pickup"],
@@ -160,57 +256,6 @@
         },
         {
           "note": "{disclaimer}"
-        }
-      ]
-    },
-    {
-      "id": "locality",
-      "title": "Locality",
-      "sections": [
-        {
-          "h": "Location",
-          "list": [
-            "Chenchuvadi, on the Chinchuvadi – Udumalai road, between Pollachi and Udumalaipettai.",
-            "Udumalai town is about 7.5 km away and Pollachi town about 20 km."
-          ]
-        },
-        {
-          "h": "Connectivity",
-          "table": [
-            ["Udumalai old bypass road", "700 m"],
-            ["Anthiyur bus stop", "900 m"],
-            ["Komangalam railway station", "1.5 km"],
-            ["Pollachi – Udumalai NH 83 toll", "1.5 km"],
-            ["Udumalai town", "7.5 km"],
-            ["Pollachi town", "20 km"]
-          ]
-        },
-        {
-          "h": "Schools and colleges",
-          "table": [
-            ["Govt Hr. Sec. School, Komangalam Pudur", "2 km"],
-            ["Kamalam Arts & Science College", "2 km"],
-            ["Poolankinar Govt Hr. Sec. School", "7 km"],
-            ["Vidya Nethrra Matric Hr. Sec. School (CBSE)", "8 km"]
-          ]
-        },
-        {
-          "h": "Hospitals",
-          "table": [
-            ["Indian Multi Specialty Hospital", "8 km"],
-            ["Udumalai Govt Hospital", "9 km"]
-          ]
-        },
-        {
-          "h": "Work and places to visit",
-          "table": [
-            ["VVDN Technologies", "900 m"],
-            ["Thirumoorthy Falls", "20 km"],
-            ["Palani temple", "40 km"]
-          ]
-        },
-        {
-          "note": "Distances are approximate, as given by the promoter."
         }
       ]
     },
