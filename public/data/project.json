@@ -3,7 +3,7 @@
   "nameLocal": "மெட்ரோ சிட்டி",
   "promoter": "Zyion Promoters",
   "approvalLine": "DTCP Approved Layout",
-  "approvalShort": "DTCP Reg. 287/2018",
+  "approvalShort": "DTCP Reg. 287",
   "place": "Chenchuvadi, Pollachi",
   "addressLocal": "செஞ்சுவாடி ஊராட்சி · பொள்ளாச்சி தெற்கு ஒன்றியம் · பொள்ளாச்சி வட்டம் · கோயம்புத்தூர் மாவட்டம்",
   "lang": "ta",
@@ -164,7 +164,7 @@
   "scene": {
     "arch": {
       "sign": "METRO CITY",
-      "subSign": "DTCP Reg. 287/2018 · Zyion Promoters",
+      "subSign": "DTCP Reg. 287 · Zyion Promoters",
       "pillarLeft": "#7b1420",
       "pillarRight": "#7b1420",
       "beam": "#f6b80d",
@@ -208,8 +208,8 @@
             ["Union / Taluk", "Pollachi South / Pollachi"],
             ["District", "Coimbatore, Tamil Nadu"],
             ["Survey Nos.", "450 (part), 458 (part), 460, 461, 462, 463, 465, 484 (part)"],
-            ["Approval", "DTCP Coimbatore Region – regularisation of an existing layout, No. 287/2018, dated 23.05.2018"],
-            ["Reference", "DTCP/L/0073508/2017 · File 1875/2018"]
+            ["Approval", "DTCP Coimbatore Region – regularisation of an existing layout, No. 287"],
+            ["Reference", "DTCP/L/0073508 · File 1875"]
           ]
         },
         {
