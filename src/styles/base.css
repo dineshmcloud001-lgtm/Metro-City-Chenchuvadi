@@ -33,6 +33,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .wofr span { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
 .wofr b { display: inline-block; padding: 9px 18px; border-radius: 999px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(246, 184, 13, .55); color: var(--hi); font-size: 15.5px; font-weight: 700; }
 .wofr b.in { animation: wofr .45s ease-out; }
+.wofr b img { width: 24px; height: 24px; vertical-align: -6px; margin-right: 8px; }
 @keyframes wofr { from { opacity: 0; transform: translateY(10px) scale(.96); } }
 @media (prefers-reduced-motion: reduce) { .wlogo img, .wlogo i, .wofr b.in { animation: none; } }
 
@@ -121,6 +122,20 @@ body.map-mode #osmCredit, body.sheet-up #osmCredit, body.card-open #osmCredit { 
 .lmk.open { z-index: 1; box-shadow: 0 3px 12px rgba(20, 30, 50, .35); }
 .lmkbox.near .lmk:not(.site) { opacity: 0; pointer-events: none; }
 .lmk.site { background: var(--acc); color: #fff; border: 1.5px solid #f5c518; font-size: 12px; }
+/* extra landmarks (project.json "landmarks"): an icon after the arrow; major ones (named) stand out in colour:
+   blue, purple for colleges */
+.lmk .li { display: grid; place-items: center; flex: none; }
+.lmk .li svg { width: 14px; height: 14px; }
+.lmk.road .li { color: #f5c518; }
+.lmk.major { --mc: #1a5fb4; background: var(--mc); color: #fff; border: 1.5px solid #fff; font-size: 12px; font-weight: 700; padding: 4px 9px 4px 4px; }
+.lmk.major.college { --mc: #5b3fb5; }
+.lmk.major i { background: #fff; color: var(--mc); }
+.lmk.named { font-size: 12px; font-weight: 700; padding: 4px 9px 4px 4px; }
+.lbl.major, .lbl.toll, .lbl.rail.place { display: inline-flex; align-items: center; gap: 4px; }
+.lbl svg { width: 14px; height: 14px; flex: none; }
+.lbl.major { background: #1a5fb4; color: #fff; border: 1.5px solid #fff; font-size: 12px; font-weight: 700; padding: 4px 7px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.lbl.major.college { background: #5b3fb5; }
+.lbl.toll svg { color: #f5c518; }
 .lmk.site i { background: #f5c518; color: var(--acc); }
 body.map-mode #lmk, body:not(.map-mode) #lmkMap, body.sheet-up .lmkbox, body.card-open .lmkbox, body.lead-open .lmkbox { display: none; }
 

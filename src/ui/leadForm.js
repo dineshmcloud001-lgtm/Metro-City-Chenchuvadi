@@ -4,6 +4,8 @@ import { S, $, on, esc, statusOf } from '../state.js';
 import { fill } from '../data/units.js';
 import { sendLead, sendSkip } from '../analytics/leads.js';
 import { waMessage, openWhatsApp, clean } from './plotCard.js';
+import { showDialog, hideDialog } from './dialogs.js';
+import { offerBadges, offerHTML } from './waiting.js';
 
 const SAVED = 'sm.leadContact';
 const MOBILE = /^[6-9]\d{9}$/;
@@ -38,8 +40,8 @@ export function openLeadForm(n = null) {
   $('lead').classList.remove('done');
   $('leadTitle').textContent = general ? (F.offerTitle || 'Offers & prices') : (F.title || 'Before we open WhatsApp');
   $('leadIntro').textContent = general ? '' : fill(F.intro || 'Leave your name and number so the team can call you back about plot {n}.', vars);
-  const badges = general ? (P.offer?.badges || []) : [];
-  $('leadBadges').innerHTML = badges.map(b => `<li>${esc(b)}</li>`).join('');
+  const badges = general ? offerBadges() : [];
+  $('leadBadges').innerHTML = badges.map(b => `<li>${offerHTML(b)}</li>`).join('');
   $('leadBadges').hidden = !badges.length;
   $('leadSend').querySelector('span').textContent = general ? (F.offerButton || 'Get offer') : (F.button || 'Send & open WhatsApp');
   const offer = general && P.offer?.show && P.offer.text;   // the offer itself shows only when project.json turns it on
@@ -50,14 +52,13 @@ export function openLeadForm(n = null) {
     if (s) { $('lName').value = s.name || ''; $('lMobile').value = s.mobile || ''; }
   } catch { /* ignore */ }
   $('lNameErr').textContent = $('lMobileErr').textContent = '';
-  $('lead').classList.add('open');
-  document.body.classList.add('lead-open');
-  setTimeout(() => ($('lName').value ? $('leadSend') : $('lName')).focus({ preventScroll: true }), 300);
+  showDialog('lead');   // (closes any other dialog; dims the view)
+  setTimeout(() => { if ($('lead').classList.contains('open')) ($('lName').value ? $('leadSend') : $('lName')).focus({ preventScroll: true }); }, 300);
 }
 
 function close() {
-  $('lead').classList.remove('open');
-  document.body.classList.remove('lead-open');
+  clearTimeout(doneT);   // the thank-you's own timer must not fire later, over whatever is open by then
+  hideDialog('lead');
 }
 
 /** Open WhatsApp now (inside the tap, so pop-up blockers allow it). */

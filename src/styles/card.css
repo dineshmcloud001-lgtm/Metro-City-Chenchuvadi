@@ -51,6 +51,11 @@
 /* lead form */
 #lead { height: auto; max-height: 92svh; z-index: 17; transform: translateY(110%); }
 #lead.open { transform: translateY(0); }
+/* phones: a closed popup is hidden as well as moved below the screen, so it cannot show if the page gets shifted
+   (a phone keyboard can scroll it) */
+@media (max-width: 899.98px) {
+  #card:not(.open), #lead:not(.open), #loc:not(.open), #hl:not(.open) { visibility: hidden; transition: transform .32s cubic-bezier(.2, .8, .2, 1), visibility 0s .32s; }
+}
 body.lead-open::after { content: ""; position: fixed; inset: 0; background: rgba(15, 20, 30, .35); z-index: 16; }
 .fld { display: block; margin: 10px 0 2px; border: 0; padding: 0; }
 .fld > span, .fld legend { display: block; font-size: 13px; font-weight: 600; color: var(--mut); margin-bottom: 5px; padding: 0; }
@@ -69,6 +74,8 @@ body.lead-open::after { content: ""; position: fixed; inset: 0; background: rgba
 .badges { list-style: none; margin: 12px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .badges li { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: var(--acc2); color: var(--acc); font-size: 12.5px; font-weight: 600; line-height: 1.3; }
 .badges li::before { content: "✓"; font-weight: 800; }
+.badges li:has(img)::before { content: none; }
+.badges li img { width: 18px; height: 18px; flex: none; }
 #lead.general #leadIntro, #lead.general #leadSkip { display: none; }
 #lead.general #leadSend { background: var(--acc); }
 .thanks { display: none; text-align: center; padding: 22px 6px 10px; font-size: 15px; line-height: 1.5; }
@@ -84,6 +91,10 @@ body.lead-open::after { content: ""; position: fixed; inset: 0; background: rgba
   #hl.open { transform: none; opacity: 1; }
   #card, #lead { left: auto; right: 12px; bottom: 84px; width: 330px; border-radius: 16px; border: 1px solid var(--line); transform: translateX(370px); opacity: 0; max-height: calc(100vh - 110px); }
   #card.open, #lead.open { transform: none; opacity: 1; }
+  /* closed, these panels wait faded out just below their place, hidden, instead of off the right edge: something
+     sticking out there widens the whole page on touch screens (a tablet held sideways) */
+  #loc, #hl, #card, #lead { transform: translateY(16px); visibility: hidden; transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .25s, visibility 0s .3s; }
+  #loc.open, #hl.open, #card.open, #lead.open { visibility: visible; transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .25s, visibility 0s; }
   #card .grab::before { display: none; }
   #card .grab { padding: 6px; }
   #lead { bottom: 84px; z-index: 17; }

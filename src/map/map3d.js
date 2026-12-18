@@ -325,10 +325,10 @@ export async function build3D(el, ctx) {
         farOnly.push(glowLine = add(new Polyline3DElement({ path: gPath(), altitudeMode: 'RELATIVE_TO_GROUND', strokeColor: 'rgba(255, 214, 40, 0.45)', strokeWidth: isTall() ? 9 : 14, drawsOccludedSegments: true })));
         // villages, highway, railway around the site, with their distance (as in the 3D view)
         (S.landmarks || []).forEach(l => {
-          const road = /\broad\b/.test(l.cls), vil = /village/.test(l.cls);
+          const road = /\broad\b/.test(l.cls), vil = /village/.test(l.cls), major = /\bmajor\b/.test(l.cls), col = /\bcollege\b/.test(l.cls);
           const m = add(new Marker3DElement({ position: A(l.x, l.z, 25), altitudeMode: 'RELATIVE_TO_GROUND', drawsWhenOccluded: true }));
           const t2 = document.createElement('template');
-          t2.innerHTML = svgLabel(l.text, road ? { bg: '#14161a', fg: '#ffffff', fs: 13, op: 0.9 } : { fs: vil ? 14 : 12, op: 0.92 }).s;
+          t2.innerHTML = svgLabel(l.text, major ? { bg: col ? '#5b3fb5' : '#1a5fb4', fg: '#ffffff', fs: 14, op: 0.95 } : road ? { bg: '#14161a', fg: '#ffffff', fs: 13, op: 0.9 } : { fs: vil ? 14 : 12, op: 0.92 }).s;
           m.appendChild(t2);
         });
         detailOn = farOn = null;

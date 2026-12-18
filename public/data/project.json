@@ -179,6 +179,19 @@
     "kerb": ["#f6b80d", "#22252a"],
     "plotHouses": false
   },
+  "landmarks": {
+    "_help": "Extra landmarks around the site, in both views: a label in the scene and an arrow at the screen edge while off screen. lat / lng from Google Maps. icon: it (office building), college, toll or rail. mins: a fixed travel time (else worked out from the distance). showName: a major landmark: the arrow shows the name too, in colour (arrowName: a shorter name for the arrow, phoneName: shorter still, for phones; a tap shows the full name). highwayArrow / railArrow: false = the highway / railway line keeps its label but gets no arrow. hide: names of map places to leave out.",
+    "highwayArrow": false,
+    "railArrow": false,
+    "hide": ["Poolankinar"],
+    "items": [
+      { "name": "VVDN Technologies", "lat": 10.607601, "lng": 77.148995, "icon": "it", "mins": 2, "showName": true },
+      { "name": "Wisdom School of Management", "phoneName": "Wisdom", "lat": 10.614241, "lng": 77.163078, "icon": "college", "showName": true },
+      { "name": "Kamalam College of Arts & Science", "phoneName": "Kamalam", "lat": 10.614506, "lng": 77.174865, "icon": "college", "showName": true },
+      { "name": "Gomangalampudur Toll Plaza", "arrowName": "Toll Plaza", "lat": 10.617649, "lng": 77.156515, "icon": "toll", "showName": true },
+      { "name": "Gomangalam Railway Station", "lat": 10.609367, "lng": 77.133188, "icon": "rail" }
+    ]
+  },
   "promo": {
     "_help": "The 30% button under the colour key (opening view of 3D View and Map View). A tap shows the big badge for 'seconds'. terms: the small print for the * (leave empty for no *). show: false hides it.",
     "show": true,
@@ -189,7 +202,12 @@
     "seconds": 2
   },
   "offer": {
-    "badges": ["Spot booking discount", "Free patta transfer", "Easy instalments", "Gifts", "Free site-visit pickup"],
+    "_help": "badges: the offers on the loading screens and in the Offers form. icon: a picture in public/brand/offers/ (registration, gold, iphone, gift), without .svg.",
+    "badges": [
+      { "icon": "registration", "text": "Free registration" },
+      { "icon": "gold", "text": "Gold coin" },
+      { "icon": "iphone", "text": "iPhone" }
+    ],
     "show": false,
     "text": "30% buy-back offer: we can sell your plot for you at a 30% higher price after one year."
   },

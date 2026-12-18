@@ -1,5 +1,5 @@
 // Edge pointers for landmarks (highway, villages, railway …) that are outside the view: a small tag with an
-// arrow and the distance at the screen edge, on the landmark's side, so the view can stay close on the layout. A landmark that
+// arrow and the travel time (neighbourhood.js) at the screen edge, on the landmark's side, so the view can stay close on the layout. A landmark that
 // is on screen (clear of the buttons) has its own label in the scene, and its pointer is hidden.
 // Tap a pointer to read the landmark's name for 2 s. Zoomed in close, the pointers fade away so they never
 // sit over the plots being looked at.
@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import { camera, controls, beforeRender, invalidate } from './renderer.js';
 import { esc } from '../state.js';
 
+// the visible screen size (a touch device can report a wider innerWidth when something hidden sticks out to the side)
+const VW = () => document.documentElement.clientWidth || innerWidth, VH = () => document.documentElement.clientHeight || innerHeight;
 const ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5 14 8 3 13.5 5.5 8z" fill="currentColor"/></svg>';
 const GAP = 6;            // px between a pointer and the buttons / screen edge
 const OPEN_MS = 2000;     // how long a tapped pointer shows the landmark's name
@@ -35,6 +37,7 @@ export function initPointers(marks, homeDist = 400) {
     on the plots (pointers fade out); changed() is called when a tapped pointer opens or closes; onScreen(safeRect)
     -> the area where a landmark counts as seen (default: the safe rect). */
 export function makePointers({ id, marks, project, near, changed, before, onScreen }) {
+  marks = marks.filter(m => m.arrow !== false);   // a landmark can keep its label without an arrow
   if (!marks.length) return null;
   const box = document.createElement('div');
   box.id = id;
@@ -43,9 +46,9 @@ export function makePointers({ id, marks, project, near, changed, before, onScre
   document.body.appendChild(box);
   const items = marks.map(m => {
     const el = document.createElement('div');
-    el.className = 'lmk' + (/\broad\b/.test(m.cls) ? ' road' : '') + (/\bsite\b/.test(m.cls) ? ' site' : '');
-    const short = esc(m.short || m.text.split(' · ').pop()), full = esc(m.text);   // arrow + distance; the name on a tap
-    el.innerHTML = `<i>${ARROW}</i><span>${short}</span>`;
+    el.className = 'lmk' + (/\broad\b/.test(m.cls) ? ' road' : '') + (/\bsite\b/.test(m.cls) ? ' site' : '') + (/\bmajor\b/.test(m.cls) ? ' major' + (/\bcollege\b/.test(m.cls) ? ' college' : '') : '') + (m.named ? ' named' : '');
+    const short = esc((innerWidth < 900 && m.shortPhone) || m.short || m.text.split(' · ').pop()), full = esc(m.tap || m.text);   // arrow + travel time; the name on a tap
+    el.innerHTML = `<i>${ARROW}</i>${m.icon ? `<b class="li">${m.icon}</b>` : ''}<span>${short}</span>`;   // icon: from neighbourhood.js
     box.appendChild(el);
     const it = { ...m, el, arrow: el.firstChild, w: 0, h: 0, shown: false, timer: 0 };
     const setText = open => { el.lastChild.innerHTML = open ? full : short; el.classList.toggle('open', open); it.w = 0; changed(); };
@@ -64,7 +67,7 @@ export function makePointers({ id, marks, project, near, changed, before, onScre
     const nr = !!near();
     if (box.classList.contains('near') !== nr) box.classList.toggle('near', nr);
     const S = safeRect();
-    const cx = (S.l + S.r) / 2, cy = (S.t + S.b) / 2, W = innerWidth, H = innerHeight;
+    const cx = (S.l + S.r) / 2, cy = (S.t + S.b) / 2, W = VW(), H = VH();
     const out = [];
     before && before();
     for (const it of items) {
@@ -106,7 +109,7 @@ function show(it, on) {
 
 /** pointers on the same edge must not overlap: push them apart along that edge */
 function spread(list, S) {
-  for (let pass = 0; pass < 6; pass++) {
+  for (let pass = 0; pass < 16; pass++) {
     let moved = false;
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
       const a = list[i], b = list[j];
@@ -122,12 +125,20 @@ function spread(list, S) {
     }
     if (!moved) break;
   }
+  // still overlapping (more tags on one edge than fit side by side): the later one steps inwards, off the edge
+  const cx = (S.l + S.r) / 2, cy = (S.t + S.b) / 2;
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i], b = list[j];
+    const ox = (a.it.w + b.it.w) / 2 + 4 - Math.abs(a.x - b.x), oy = (a.it.h + b.it.h) / 2 + 4 - Math.abs(a.y - b.y);
+    if (ox <= 3 || oy <= 3) continue;   // (a sliver left by the pushing above does not count)
+    if (b.side === 'v') b.x += (b.x < cx ? 1 : -1) * ox; else b.y += (b.y < cy ? 1 : -1) * oy;
+  }
 }
 
 /** the part of the screen not covered by the header, the top-right buttons and legend, the camera chips … */
 export function safeRect() {
   const r = id => { const e = document.getElementById(id); if (!e || e.hidden || !e.offsetParent) return null; const b = e.getBoundingClientRect(); return b.width && b.height ? b : null; };
-  const W = innerWidth, H = innerHeight, desk = W >= 900;
+  const W = VW(), H = VH(), desk = innerWidth >= 900;
   let t = GAP, b = H - GAP, l = GAP, rgt = W - GAP;
   const top = r('top'), tr = r('tr'), dock = r('dock'), rot = r('rotBtn'), act = r('actions'), side = r('sheet'), mb = r('mapbar');
   if (desk) {

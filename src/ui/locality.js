@@ -2,6 +2,7 @@
 // transport, hospitals, temples, nature, work), each with its own icon and colour.
 // Data: project.json "locality": { title, intro, groups: [{ icon, h, items: [[name, distance]] }], note }.
 import { S, $, on, esc } from '../state.js';
+import { showDialog, hideDialog } from './dialogs.js';
 
 const ICONS = {
   // graduation cap
@@ -43,12 +44,8 @@ export function initLocality() {
 }
 
 function open() {
-  $('loc').classList.add('open');
+  showDialog('loc');   // (closes any other dialog; dims the view)
   $('locBody').parentElement.scrollTop = 0;
-  document.body.classList.add('lead-open');   // the same dimming and hidden buttons as the other dialogs
 }
 
-function close() {
-  $('loc').classList.remove('open');
-  document.body.classList.remove('lead-open');
-}
+const close = () => hideDialog('loc');

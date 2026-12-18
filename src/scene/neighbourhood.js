@@ -3,7 +3,8 @@
 // the real village streets, and place names. Without that file the 3D view keeps the generic countryside.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { S, $ } from '../state.js';
+import { S, $, esc } from '../state.js';
+import { fitGeo } from '../map/geo.js';
 import { label, camera, invalidate, beforeRender, LOW } from './renderer.js';
 import { textures } from './textures.js';
 import { rng, inPoly, polyDist, flatPoly, V3 } from './util.js';
@@ -13,6 +14,18 @@ import { initPointers } from './pointers.js';
 
 const lift = m => Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 const km = d => (d < 950 ? `${Math.round(d / 50) * 50} m` : `${(d / 1000).toFixed(1)} km`);
+/* travel time for the edge arrows: the straight-line distance × 1.3 for the road's bends, at an average 30 km/h on
+   these local roads, rounded up to a whole minute */
+const ROAD_FACTOR = 1.3, KMH = 30;
+const mins = d => `${Math.max(1, Math.ceil(d * ROAD_FACTOR / (KMH * 1000 / 60)))} min`;
+/* icons for the extra landmarks (project.json "landmarks"): an office block, a graduation cap, a toll booth with its
+   barrier, a train */
+const LICONS = {
+  it: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 21.5V4.5L12 1.5v20zM13.5 21.5V7.5l7.5 2.5v11.5zM5.5 6.5h2v2h-2zM9 6.5h2v2H9zM5.5 10.5h2v2h-2zM9 10.5h2v2H9zM5.5 14.5h2v2h-2zM9 14.5h2v2H9zM15.5 12h2v2h-2zM15.5 16h2v2h-2z"/></svg>',
+  college: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 1 8.5 12 14l9-4.5v6h2v-7zM5 12.3v4.2c0 1.9 3.1 3.5 7 3.5s7-1.6 7-3.5v-4.2L12 15.8z"/></svg>',
+  rail: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 2h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3l2 3h-2.4l-2-3H9.4l-2 3H5l2-3a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zM6.5 5.5v4h11v-4zM8 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>',
+  toll: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 21.5V8.5L6.5 4 11 8.5v13zM4.5 10h4v3.5h-4z"/><path fill="currentColor" d="M11 13h3v2.4h-3zM16.5 13h3v2.4h-3zM20.5 9h1.7v12.5h-1.7z"/></svg>',
+};
 
 /** road centre lines of the real neighbourhood (surroundings.js keeps its fields and groves off them) */
 export const nearbyRoads = () => (S.nearby?.roads || []).map(r => r.pts);
@@ -234,23 +247,50 @@ function buildLabels(N, { site, dist }) {
   };
   const nearest = P => P.reduce((b, p) => (dist(...p) < dist(...b) ? p : b), P[0]);
   const taken = [];          // label anchors so far: a landmark right next to one is left out (they would overlap)
-  const put = (text, cls, p, y) => { taken.push(p); const pos = at(p, y), obj = label(text, cls, pos, R * 9); marks.push({ text, cls, pos, obj }); S.landmarks.push({ text, cls, x: p[0], z: p[1] }); surroundGroup.add(obj); };
+  // the name label (with the distance) in the scene; its edge arrow shows the travel time, and a tap on the arrow the
+  // name with both
+  // o: { mins: a fixed travel time, icon: LICONS key, showName: the arrow shows the name too (phoneName: shorter, for
+  //      phones), arrow: false = no arrow }
+  const put = (name, cls, p, y, o = {}) => {
+    taken.push(p);
+    const d = dist(...p), t = o.mins ? `${o.mins} min` : mins(d);
+    const text = o.mins ? `${name} · ${t}` : `${name} · ${km(d)}`, tap = o.mins ? text : `${name} · ${t} (${km(d)})`;
+    const short = o.showName ? `${o.arrowName || name} · ${t}` : t, icon = LICONS[o.icon] || '';
+    const shortPhone = o.showName && o.phoneName ? `${o.phoneName} · ${t}` : '';
+    const pos = at(p, y), obj = label(text, cls, pos, R * 9);
+    if (icon) obj.element.innerHTML = icon + `<span>${esc(text)}</span>`;
+    const m = { text, short, shortPhone, tap, cls, icon, named: !!o.showName, arrow: o.arrow !== false };
+    marks.push({ ...m, pos, obj });
+    S.landmarks.push({ ...m, x: p[0], z: p[1] });
+    surroundGroup.add(obj);
+  };
+  // the promoter's own landmarks first (project.json "landmarks", placed from their GPS position)
+  const LM = S.project.landmarks || {}, geo = S.map?.corners ? fitGeo(S.map.corners) : null;
+  if (geo) (LM.items || []).forEach(l => {
+    if (!l || !l.name || !isFinite(l.lat) || !isFinite(l.lng)) return;
+    const p = geo.loc(+l.lat, +l.lng);
+    // the toll on the highway dark like the road; other major ones (showName) in colour (blue, purple for colleges);
+    // the rest as places
+    const cls = l.icon === 'toll' ? 'road main toll' : l.showName ? `major ${l.icon || ''}` : `nb place ${l.icon || ''}`;
+    put(l.name, cls, p, 8, { mins: +l.mins || 0, icon: l.icon, showName: !!l.showName, arrowName: l.arrowName, phoneName: l.phoneName });
+  });
   // the highway: one label, at its closest point to the site
   const hw = (N.roads || []).filter(r => /^(motorway|trunk|primary)$/.test(r.k) && r.name);
   if (hw.length) {
     const name = hw.map(r => r.name).sort((a, b) => b.length - a.length)[0];
     const p = nearest(hw.map(r => nearest(r.pts)));
-    put(`${name} · ${km(dist(...p))}`, 'road main', p, 2);
+    put(name, 'road main', p, 2, { arrow: LM.highwayArrow !== false });
   }
   const places = [...(N.places || [])].sort((a, b) => (a.k === 'village' ? 0 : 1) - (b.k === 'village' ? 0 : 1));
   places.forEach(p => {
+    if ((LM.hide || []).some(h => String(h).toLowerCase() === String(p.t).toLowerCase())) return;   // left out on request
     if (p.k !== 'village' && taken.some(q => Math.hypot(q[0] - p.p[0], q[1] - p.p[1]) < 300)) return;
-    put(`${p.t} · ${km(dist(...p.p))}`, 'nb place' + (p.k === 'village' ? ' village' : ''), p.p, p.k === 'village' ? 12 : 6);
+    put(p.t, 'nb place' + (p.k === 'village' ? ' village' : ''), p.p, p.k === 'village' ? 12 : 6);
   });
   const rail = (N.rail || []).filter(r => r.pts.length);
   if (rail.length) {
     const p = nearest(rail.map(r => nearest(r.pts)));
-    put(`${rail.find(r => r.name)?.name || 'Railway'} railway · ${km(dist(...p))}`, 'nb rail', p, 3);
+    put(`${rail.find(r => r.name)?.name || 'Railway'} railway`, 'nb rail', p, 3, { arrow: LM.railArrow !== false });
   }
   const A = S.layout.cameras?.aerial;   // the opening view: zoomed in well past it, the pointers step aside
   initPointers(marks, A ? Math.hypot(A.pos[0] - A.target[0], A.pos[1] - A.target[1], A.pos[2] - A.target[2]) : R * 1.25);

@@ -1,6 +1,7 @@
 // Highlights: the star button in the footer opens a list of the layout's features with icons
 // (project.json "highlights": { title, items: [{ icon, text }] }). No items: the button stays hidden.
 import { S, $, on, esc } from '../state.js';
+import { showDialog, hideDialog } from './dialogs.js';
 
 const ICONS = {
   // EB line: a transmission tower
@@ -33,11 +34,11 @@ export function initHighlights() {
 }
 
 function open() {
-  $('hl').classList.add('open');
-  document.body.classList.add('lead-open', 'hl-open');   // lead-open: the same dimming and hidden buttons as the other dialogs
+  showDialog('hl');   // (closes any other dialog; dims the view)
+  document.body.classList.add('hl-open');
 }
 
 function close() {
-  $('hl').classList.remove('open');
-  document.body.classList.remove('lead-open', 'hl-open');
+  hideDialog('hl');
+  document.body.classList.remove('hl-open');
 }

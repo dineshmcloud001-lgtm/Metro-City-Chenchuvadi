@@ -21,19 +21,26 @@
 </div>
 <script>
 // Runs at once, before the app's code arrives (the 3D engine is the slow part on phones):
-// the brand colour and a ticker of the current offers (project.json offer.badges) while the layout loads.
+// the brand colour and a ticker of the current offers (project.json offer.badges, with their pictures from
+// brand/offers/) while the layout loads. (src/ui/waiting.js does the same for the map's loading screen.)
 (function () {
   fetch('/data/project.json').then(function (r) { return r.json(); }).then(function (P) {
     var L = document.getElementById('loading');
     if (!L) return;
     var c = P.colors && P.colors.loading;
     if (c) document.documentElement.style.setProperty('--load', c);
-    var list = (P.offer && P.offer.badges) || [], el = document.getElementById('loadOffers'), i = 0, t;
+    var list = ((P.offer && P.offer.badges) || []).map(function (x) {
+      var o = typeof x === 'string' ? { text: x } : x || {};
+      return { text: String(o.text || ''), icon: /^[a-z0-9-]+$/i.test(o.icon || '') ? o.icon : 'gift' };
+    }).filter(function (o) { return o.text; });
+    var el = document.getElementById('loadOffers'), i = 0, t;
     if (!list.length || !el) return;
     var b = el.querySelector('b');
     function show() {
       if (!L.isConnected) return clearInterval(t);
-      b.textContent = '🎁 ' + list[i++ % list.length];
+      var o = list[i++ % list.length], img = document.createElement('img');
+      img.src = '/brand/offers/' + o.icon + '.svg'; img.alt = '';
+      b.textContent = ''; b.appendChild(img); b.appendChild(document.createTextNode(o.text));
       b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
     }
     el.hidden = false; show(); t = setInterval(show, 2200);
